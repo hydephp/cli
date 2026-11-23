@@ -1,13 +1,13 @@
 {
     "_database": {
-        "last_updated": 1794792999,
-        "content_hash": "31809184651a3675d08d89e5d182756026c0d19078c4e8216c6bf4fde8fab8b8",
-        "total_views": 5116,
-        "total_clones": 38986,
+        "last_updated": 1795400420,
+        "content_hash": "4d7d80f3d5fc4e045bbebad48928f73a19e4eb5a35fc8f34edf30bba9df9bd79",
+        "total_views": 5132,
+        "total_clones": 39004,
         "total_installs": 415,
-        "total_binary_downloads": 264,
-        "database_size_bytes": 247639,
-        "database_size_lines": 7724
+        "total_binary_downloads": 265,
+        "database_size_bytes": 251233,
+        "database_size_lines": 7824
     },
     "traffic": {
         "2023-12-01T00:00:00Z": {
@@ -5295,6 +5295,76 @@
                 "count": 1,
                 "uniques": 1
             }
+        },
+        "2026-11-15T00:00:00Z": {
+            "views": {
+                "count": 5,
+                "uniques": 4
+            },
+            "clones": {
+                "count": 4,
+                "uniques": 4
+            }
+        },
+        "2026-11-16T00:00:00Z": {
+            "views": {
+                "count": 1,
+                "uniques": 1
+            },
+            "clones": {
+                "count": 3,
+                "uniques": 3
+            }
+        },
+        "2026-11-17T00:00:00Z": {
+            "views": {
+                "count": 3,
+                "uniques": 2
+            },
+            "clones": {
+                "count": 1,
+                "uniques": 1
+            }
+        },
+        "2026-11-18T00:00:00Z": {
+            "views": {
+                "count": 0,
+                "uniques": 0
+            },
+            "clones": {
+                "count": 0,
+                "uniques": 0
+            }
+        },
+        "2026-11-19T00:00:00Z": {
+            "views": {
+                "count": 2,
+                "uniques": 2
+            },
+            "clones": {
+                "count": 3,
+                "uniques": 3
+            }
+        },
+        "2026-11-20T00:00:00Z": {
+            "views": {
+                "count": 1,
+                "uniques": 1
+            },
+            "clones": {
+                "count": 3,
+                "uniques": 3
+            }
+        },
+        "2026-11-21T00:00:00Z": {
+            "views": {
+                "count": 4,
+                "uniques": 4
+            },
+            "clones": {
+                "count": 4,
+                "uniques": 4
+            }
         }
     },
     "popular": {
@@ -7703,12 +7773,42 @@
                 "84cb0735337887c144ff36902c673fc4b745f2c02ca391648d9a818ce6296113": {
                     "path": "\/hydephp\/cli\/blob\/master\/LICENSE.md",
                     "title": "\/blob\/master\/LICENSE.md",
-                    "count": 1,
-                    "uniques": 1
+                    "count": 4,
+                    "uniques": 4
                 },
                 "b6db696050e7e664d9e2734496b833ff4b54c34ab81b994ac36347a509a9b671": {
                     "path": "\/hydephp\/cli\/commit\/01346f8fd7d0b892f2ce1d5ec2db4fb5a393e81e",
                     "title": "\/commit\/01346f8fd7d0b892f2ce1d5ec2db4fb5a393e81e",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "64c4f5e95b6223a5e5e19555c964a89bad7f1dcc32c398f7aa3168d830c35463": {
+                    "path": "\/hydephp\/cli\/blob\/150b348ff004146d3500e4b68d49cd4f51216015\/.github\/workflows\/build-docs.yml",
+                    "title": "\/blob\/150b348ff004146d3500e4b68d49cd4f51216015\/.github\/workflows\/build-docs.yml",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "7e07e8c032487a84f668f2d0e36ac8d057772997bec05e0a495c793eaf6ce40c": {
+                    "path": "\/hydephp\/cli\/blob\/54a5edcf585000b5038ac51af73bd37b7e6b76c9\/.github\/workflows\/tests.yml",
+                    "title": "\/blob\/54a5edcf585000b5038ac51af73bd37b7e6b76c9\/.github\/workflows\/tests.yml",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "09ddb86f608b82b777254d1870e1acfe6828aa9393cfadd7131031845a1b24dc": {
+                    "path": "\/hydephp\/cli\/blob\/dfa6deafe2a0395829925a42a24022c800e9d835\/.github\/workflows\/publish-release.yml",
+                    "title": "\/blob\/dfa6deafe2a0395829925a42a24022c800e9d835\/.github\/workflows\/publish-release.yml",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "06a404bfc09c1ab31e818688e808c15b815ba1ed88c7fb622e74021ad96832a2": {
+                    "path": "\/hydephp\/cli\/commit\/0e9df0d9ef73844a45ff5653814b885c2ffcd1fe",
+                    "title": "\/commit\/0e9df0d9ef73844a45ff5653814b885c2ffcd1fe",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "9e8e619c2bf9bf1bf474f3ab9c9a181dd5b1568d17d17ef9c26a2a6b7b80bad3": {
+                    "path": "\/hydephp\/cli\/commit\/0f11e3afed1309a5192bc47ec0ceb0fa538492e6",
+                    "title": "\/commit\/0f11e3afed1309a5192bc47ec0ceb0fa538492e6",
                     "count": 1,
                     "uniques": 1
                 }
