@@ -1,13 +1,13 @@
 {
     "_database": {
-        "last_updated": 1796008224,
-        "content_hash": "42b157e2f3d3476ab2ddd7dd0a686c3ab5246c2f52114e41ad07ab251682c4d9",
-        "total_views": 5141,
-        "total_clones": 39044,
-        "total_installs": 415,
-        "total_binary_downloads": 265,
-        "database_size_bytes": 253339,
-        "database_size_lines": 7904
+        "last_updated": 1796612590,
+        "content_hash": "62b5c281edbf5d484081d28a6319afe352e59c117e48aac021db23a5bf1ee805",
+        "total_views": 5153,
+        "total_clones": 39080,
+        "total_installs": 474,
+        "total_binary_downloads": 323,
+        "database_size_bytes": 258658,
+        "database_size_lines": 8044
     },
     "traffic": {
         "2023-12-01T00:00:00Z": {
@@ -5435,6 +5435,76 @@
                 "count": 7,
                 "uniques": 5
             }
+        },
+        "2026-11-29T00:00:00Z": {
+            "views": {
+                "count": 0,
+                "uniques": 0
+            },
+            "clones": {
+                "count": 5,
+                "uniques": 2
+            }
+        },
+        "2026-11-30T00:00:00Z": {
+            "views": {
+                "count": 2,
+                "uniques": 2
+            },
+            "clones": {
+                "count": 3,
+                "uniques": 3
+            }
+        },
+        "2026-12-01T00:00:00Z": {
+            "views": {
+                "count": 1,
+                "uniques": 1
+            },
+            "clones": {
+                "count": 2,
+                "uniques": 2
+            }
+        },
+        "2026-12-02T00:00:00Z": {
+            "views": {
+                "count": 3,
+                "uniques": 3
+            },
+            "clones": {
+                "count": 3,
+                "uniques": 3
+            }
+        },
+        "2026-12-03T00:00:00Z": {
+            "views": {
+                "count": 1,
+                "uniques": 1
+            },
+            "clones": {
+                "count": 3,
+                "uniques": 2
+            }
+        },
+        "2026-12-04T00:00:00Z": {
+            "views": {
+                "count": 2,
+                "uniques": 2
+            },
+            "clones": {
+                "count": 9,
+                "uniques": 2
+            }
+        },
+        "2026-12-05T00:00:00Z": {
+            "views": {
+                "count": 3,
+                "uniques": 3
+            },
+            "clones": {
+                "count": 11,
+                "uniques": 3
+            }
         }
     },
     "popular": {
@@ -7894,6 +7964,76 @@
                     "count": 11,
                     "uniques": 11
                 },
+                "Google": {
+                    "count": 1,
+                    "uniques": 1
+                }
+            }
+        },
+        "2026-12": {
+            "paths": {
+                "664fc22ff9ed0a3f5c155674e66930089efda2d05f1570b9e6623c27300a5428": {
+                    "path": "\/hydephp\/cli",
+                    "title": "Overview",
+                    "count": 3,
+                    "uniques": 3
+                },
+                "84cb0735337887c144ff36902c673fc4b745f2c02ca391648d9a818ce6296113": {
+                    "path": "\/hydephp\/cli\/blob\/master\/LICENSE.md",
+                    "title": "\/blob\/master\/LICENSE.md",
+                    "count": 3,
+                    "uniques": 3
+                },
+                "aa8388a30bc8d914691d308c6103489eaf6481b5322c23d424a2964293fb91e7": {
+                    "path": "\/hydephp\/cli\/blob\/5797c2a14b27710e8bdbaec2e26a32bad7b22c1b\/.github\/workflows\/code-intelligence.yml",
+                    "title": "\/blob\/5797c2a14b27710e8bdbaec2e26a32bad7b22c1b\/.github\/workflows\/code-intelligence.yml",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "5c4584f891b3c291dd3628f92227ed3d2581dafbce267795bfc030e727ad8458": {
+                    "path": "\/hydephp\/cli\/blob\/81920cf04b15e0d1d1c4943f80eafa249babf63c\/.github\/workflows\/tests.yml",
+                    "title": "\/blob\/81920cf04b15e0d1d1c4943f80eafa249babf63c\/.github\/workflows\/tests.yml",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "074e2d8d1b697106074e6f62307452ba26573d11df74a078df1d045ec5f90f33": {
+                    "path": "\/hydephp\/cli\/blob\/master\/CONTRIBUTING.md",
+                    "title": "\/blob\/master\/CONTRIBUTING.md",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "662979a1df8d82a2bcfe2cf30e6c78450273ebde57e07fdeb45fb3903b828edd": {
+                    "path": "\/hydephp\/cli\/commit\/0d39d7d2b04cf31a0f815a4a9b7a1a954c91e41b",
+                    "title": "\/commit\/0d39d7d2b04cf31a0f815a4a9b7a1a954c91e41b",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "ebc735264d75977c4b04cae73bf22458e8021b405226ef717d300933926f9d67": {
+                    "path": "\/hydephp\/cli\/commit\/545fb1ffc2b3f5576c55a3278a7fd9b8a43a2868",
+                    "title": "\/commit\/545fb1ffc2b3f5576c55a3278a7fd9b8a43a2868",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "3520bda02b86b4b838d7b7c07afab0d3703c375c71764c3dcc24b034c41fc765": {
+                    "path": "\/hydephp\/cli\/commit\/619c3007d88d793293ad40f57a60299754917289",
+                    "title": "\/commit\/619c3007d88d793293ad40f57a60299754917289",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "37914aab1844f8834faf7f3ee02fc07fb232119c936f3559b46535cd4cc07000": {
+                    "path": "\/hydephp\/cli\/commit\/70737d96c5ce5ce7392fccc2a1de0f8bdab2bca2",
+                    "title": "\/commit\/70737d96c5ce5ce7392fccc2a1de0f8bdab2bca2",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "66cd5dbba5e778b10166c0b3424893cfaf1440698acae588c854d1c2bc44ab49": {
+                    "path": "\/hydephp\/cli\/commit\/79bd3d457b22af3376c3037a1b4347df9c236914",
+                    "title": "\/commit\/79bd3d457b22af3376c3037a1b4347df9c236914",
+                    "count": 1,
+                    "uniques": 1
+                }
+            },
+            "referrers": {
                 "Google": {
                     "count": 1,
                     "uniques": 1
