@@ -1,6 +1,7 @@
 <?php
 
 use App\Commands\SelfUpdateCommand;
+use Tests\Support\TemporaryProject;
 use Illuminate\Container\Container;
 use App\Commands\Internal\Support\GitHubReleaseData;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -400,6 +401,33 @@ it('reports the current release when this major is already current', function ()
         ->and($class->newerMajorNotice($releases))->toBeNull();
 });
 
+it('runs the version check when the install path contains a space', function () {
+    $directory = TemporaryProject::directory('My Site');
+    $executable = $directory.'/hyde';
+
+    file_put_contents($executable, "#!/bin/sh\nexit 0\n");
+    chmod($executable, 0755);
+
+    $command = new InspectableSelfUpdateCommand();
+    $command->setProperty('applicationPath', $executable);
+
+    $command->printNewApplicationVersion();
+})->throwsNoExceptions()->skipOnWindows();
+
+it('fails the update when the replaced executable does not start', function () {
+    $directory = TemporaryProject::directory('update');
+    $executable = $directory.'/hyde';
+
+    file_put_contents($executable, "#!/bin/sh\nexit 9\n");
+    chmod($executable, 0755);
+
+    $command = new InspectableSelfUpdateCommand();
+    $command->setProperty('applicationPath', $executable);
+
+    expect(fn () => $command->printNewApplicationVersion())
+        ->toThrow(RuntimeException::class, 'exited with status 9');
+})->skipOnWindows();
+
 it('ignores a newer major when nothing newer exists on this major', function () {
     $class = new InspectableSelfUpdateCommand();
     $releases = [
@@ -456,6 +484,7 @@ function releaseFixture(string $tag, bool $prerelease = false, bool $draft = fal
  * @method bool verifySignature(string $phar, string $signature)
  * @method void replaceApplication(string $downloadedFile)
  * @method void moveFile(string $downloadedFile, string $applicationPath)
+ * @method void printNewApplicationVersion()
  * @method void debug(string $message)
  * @method void printNewlineIfVerbose()
  * @method void handleException(Throwable $exception)
