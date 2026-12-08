@@ -16,11 +16,53 @@ permissions:
 
 jobs:
 
+  # Whether to run the rest of the pipeline at all. A push to 2.x that is not a
+  # release PR merge, and a dispatch or push for a version that is already
+  # tagged, must both stop here rather than build and publish anything twice.
+  check:
+    if: github.ref == 'refs/heads/2.x'
+
+    runs-on: ubuntu-latest
+    name: Check whether this version should be published
+
+    outputs:
+      should_publish: ${{ steps.decide.outputs.should_publish }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+
+      - name: Decide whether to publish
+        id: decide
+        env:
+          # An intermediate environment variable, never interpolated into the script
+          # directly: the commit message is attacker-influenceable input to a shell step.
+          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          set -euo pipefail
+
+          if [ "${{ github.event_name }}" != "workflow_dispatch" ] && ! grep -qF "HydeCLI v" <<< "$HEAD_COMMIT_MESSAGE"; then
+            echo "Not a release commit; skipping the publish pipeline."
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          version="$(php ./bin/get-release-version.php)"
+
+          if git ls-remote --exit-code --tags origin "refs/tags/v${version}" > /dev/null; then
+            echo "v${version} is already tagged; skipping the publish pipeline."
+            echo "should_publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "v${version} is not tagged yet; continuing."
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
-    # Dispatching this workflow from a branch other than 2.x would otherwise build
-    # and publish that branch's line (master's unreleased v3) through this pipeline.
-    # Every other job depends on this one through `needs`, so the guard lives here.
-    if: github.ref == 'refs/heads/2.x' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'HydeCLI v'))
+    needs: check
+    if: needs.check.outputs.should_publish == 'true'
     uses: ./.github/workflows/build-native-all.yml
 
   sign:
