@@ -45,7 +45,7 @@ $ hyde info
 Hyde CLI:     2.0.0
 Project type: Portable
 Framework:    2.0.3 (embedded)
-PHP:          8.4.24 (bundled)
+PHP:          8.4.28 (bundled)
 Root:         /Users/emma/Sites/foo
 ```
 
