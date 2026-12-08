@@ -36,7 +36,7 @@ it('names the autoloader it expected and the command that fixes it', function ()
     } catch (LauncherException $exception) {
         expect($exception->getMessage())
             ->toContain($path.'/vendor/autoload.php')
-            ->toContain('composer install')
+            ->toContain('hyde composer install')
             ->toContain('Nothing has been changed.')
             ->and($exception->status)->not->toBe(0);
 
