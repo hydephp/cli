@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Commands;
 
 use Phar;
+use Hyde\Hyde;
 use App\Launcher\Project;
 use App\Launcher\RuntimeManager;
 use App\Support\BundledStylesheet;
@@ -60,6 +61,10 @@ class ServeCommand extends BaseServeCommand
             'HYDE_BOOTSTRAP_PATH' => $this->resourcePath('app/bootstrap.php'),
             'HYDE_WORKING_DIR' => $this->laravel->basePath(),
             'HYDE_TEMP_DIR' => $this->temporaryDirectory(),
+            // Hyde 2's serve command does not publish these. The generated router
+            // uses them to recognise the configured media output path.
+            'HYDE_SERVER_MEDIA_DIRECTORY' => Hyde::getMediaDirectory(),
+            'HYDE_SERVER_MEDIA_OUTPUT_DIRECTORY' => Hyde::getMediaOutputDirectory(),
         ]);
 
         if ($this->laravel->make(Project::class)->isPortable()) {

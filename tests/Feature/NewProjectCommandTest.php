@@ -243,9 +243,9 @@ it('reports success only when Composer succeeded', function () {
 | The project major follows the executable's major
 |--------------------------------------------------------------------------
 |
-| A HydeCLI 3.x binary must create Hyde 3.x projects and nothing else. An
-| unconstrained `create-project` would have this executable creating a Hyde 4
-| project on the day Hyde 4 became the latest stable release.
+| A HydeCLI 2.x binary must create Hyde 2.x projects and nothing else. An
+| unconstrained `create-project` would have this executable creating a later
+| Hyde major on the day that major became the latest stable release.
 |
 */
 
@@ -277,36 +277,4 @@ it('pins the created project to the major this executable supports', function ()
         // Nothing may reach Packagist unconstrained, whatever the current major is.
         ->and($argv)->not->toContain('*')
         ->and($argv)->not->toContain('dev-master');
-})->skipOnWindows();
-
-it('creates from the development line when a source is configured', function () {
-    $workspace = TemporaryProject::directory('workspace');
-    $fake = TemporaryProject::directory('fake-composer');
-
-    file_put_contents($fake.'/composer', <<<'SH'
-    #!/bin/sh
-    mkdir -p "$3"
-    printf '%s\n' "$@" > "$3/argv.txt"
-    exit 0
-    SH);
-
-    chmod($fake.'/composer', 0755);
-
-    ComposerBinary::$fake = $fake.'/composer';
-    putenv('HYDE_PROJECT_SOURCE=/tmp/hyde-v3-template');
-
-    $this->boot($workspace);
-
-    expect($this->runCommand('new', ['name' => 'my-site', '--composer' => true, '--no-interaction' => true]))->toBe(0);
-
-    $argv = file_get_contents($workspace.'/my-site/argv.txt');
-
-    // The override replaces the released constraint rather than sitting alongside it,
-    // so a development run can never resolve a published package by accident.
-    expect($argv)->toContain('3.0.0-dev')
-        ->toContain('--stability=dev')
-        ->toContain('/tmp/hyde-v3-template')
-        ->not->toContain('^3.0');
-
-    putenv('HYDE_PROJECT_SOURCE');
 })->skipOnWindows();

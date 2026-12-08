@@ -23,8 +23,6 @@ final class BundledStylesheet
     {
         $candidates = [
             dirname(__DIR__, 2).'/runtime/'.RuntimeManager::STYLESHEET_FILE,
-            dirname(__DIR__, 3).'/develop/packages/hyde/_media/app.css',
-            dirname(__DIR__, 3).'/develop/_media/app.css',
         ];
 
         foreach ($candidates as $candidate) {
@@ -33,7 +31,7 @@ final class BundledStylesheet
             }
         }
 
-        throw new RuntimeException('The bundled Hyde app.css stylesheet is missing. Rebuild the CLI or sync the Hyde develop checkout.');
+        throw new RuntimeException('The bundled Hyde app.css stylesheet is missing. Run `php bin/fetch-stylesheet.php` or rebuild the CLI.');
     }
 
     /** The virtual source path represented by the fallback. */

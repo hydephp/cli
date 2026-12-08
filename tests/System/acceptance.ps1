@@ -196,21 +196,28 @@ try {
         Fail 'make:page wrote the file'
     }
 
-    Write-Host '==> HydePHP v3'
+    Write-Host '==> HydePHP v2'
 
     # The version constant is a claim about the code; the checks after it are the evidence.
 
-    Assert-Contains 'info reports a v3 framework version' $info.Output '3.0.0-dev'
+    $framework = ($info.Output -split "`n" | Where-Object { $_ -match '^Framework:' } | Select-Object -First 1)
+    if ($framework -match '^Framework:\s+2\.') {
+        Pass 'info reports a 2.x framework'
+    } else {
+        Fail 'info reports a 2.x framework' "got: $framework"
+    }
+
+    Assert-Contains 'info reports CLI 2.0.0' $info.Output '2.0.0'
 
     $listed = Invoke-Hyde $site @('list', '--no-ansi')
 
     if ($listed.Output -match 'rebuild') {
-        Fail 'the rebuild command v3 removed is absent'
+        Pass 'the v2 rebuild command is present'
     } else {
-        Pass 'the rebuild command v3 removed is absent'
+        Fail 'the v2 rebuild command is present'
     }
 
-    Set-Content -Path (Join-Path $site '_pages\v3-probe.md') -Value @(
+    Set-Content -Path (Join-Path $site '_pages\v2-probe.md') -Value @(
         '# Probe',
         '',
         '```php title="app/Model.php"',
@@ -218,29 +225,24 @@ try {
         '```'
     )
 
-    New-Item -ItemType Directory -Force -Path (Join-Path $site '_static') | Out-Null
-    Set-Content -Path (Join-Path $site '_static\CNAME') -Value 'example.com'
     Set-Content -Path (Join-Path $site '_site\stray.txt') -Value 'stray'
 
     Invoke-Hyde $site @('build', '--no-ansi') | Out-Null
 
-    $probePath = Join-Path $site '_site\v3-probe.html'
-    if (Test-Path $probePath) {
-        Assert-Contains 'a code block title renders a v3 label' (Get-Content $probePath -Raw) 'hyde-code-block-label'
+    $probePath = Join-Path $site '_site\v2-probe.html'
+    if ((Test-Path $probePath) -and -not (Select-String -Path $probePath -Pattern 'hyde-code-block-label' -Quiet)) {
+        Pass 'a code block is not given a v3 label'
     } else {
-        Fail 'a code block title renders a v3 label'
+        Fail 'a code block is not given a v3 label'
     }
 
-    $cnamePath = Join-Path $site '_site\CNAME'
-    if (Test-Path $cnamePath) {
-        Assert-Contains '_static files are copied to the site root' (Get-Content $cnamePath -Raw) 'example.com'
+    if (Test-Path (Join-Path $site '_site\stray.txt')) {
+        Pass 'non-html output files are kept'
     } else {
-        Fail '_static files are copied to the site root'
+        Fail 'non-html output files are kept'
     }
 
-    Assert-Missing 'the output directory is emptied completely' (Join-Path $site '_site\stray.txt')
-
-    Remove-Item (Join-Path $site '_pages\v3-probe.md') -Force
+    Remove-Item (Join-Path $site '_pages\v2-probe.md') -Force
 
     Write-Host '==> Configuration'
 

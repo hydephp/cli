@@ -6,13 +6,6 @@
     "repositories": [
         {
             "type": "path",
-            "url": "../../../../develop/packages/*",
-            "options": {
-                "symlink": false
-            }
-        },
-        {
-            "type": "path",
             "url": "../addon",
             "options": {
                 "symlink": false
@@ -21,10 +14,10 @@
     ],
     "require": {
         "php": "^8.2",
-        "hyde/framework": "dev-master",
+        "hyde/framework": "^2.0",
+        "hyde/realtime-compiler": "^4.0",
         "hyde/cli-test-addon": "@dev",
-        "laravel-zero/framework": "^11.0",
-        "hyde/realtime-compiler": "dev-master"
+        "laravel-zero/framework": "^11.0"
     },
     "autoload": {
         "psr-4": {
