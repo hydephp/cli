@@ -1,9 +1,7 @@
 <?php
 
-use Illuminate\Process\Factory;
 use App\Commands\SelfUpdateCommand;
 use Illuminate\Container\Container;
-use Illuminate\Support\Facades\Process;
 use App\Commands\Internal\Support\GitHubReleaseData;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Formatter\OutputFormatterInterface;
@@ -262,13 +260,13 @@ test('signature verification rejects a signature made by a different key', funct
 
 test('get latest release information', function () {
     $class = new InspectableSelfUpdateCommand();
-    $class->setProperty('releaseResponse', file_get_contents(__DIR__.'/../Fixtures/general/github-release-api-response.json'));
+    $class->setProperty('releaseResponse', json_encode([releaseFixture('v2.4.0')]));
 
     $result = (array) $class->getLatestReleaseInformationFromGitHub();
 
     expect($result)->toBeArray()
         ->and($result)->toHaveKeys(['tag', 'assets'])
-        ->and($result['tag'])->toBe('v3.0.0')
+        ->and($result['tag'])->toBe('v2.4.0')
         ->and($result['assets'])->toHaveKeys([
             'hyde-linux-x86_64', 'hyde-linux-arm64', 'hyde-macos-x86_64', 'hyde-macos-arm64', 'hyde-windows-x86_64.exe',
         ])
@@ -277,7 +275,7 @@ test('get latest release information', function () {
 
 test('every platform has a signature published alongside its artifact', function () {
     $class = new InspectableSelfUpdateCommand();
-    $class->setProperty('releaseResponse', file_get_contents(__DIR__.'/../Fixtures/general/github-release-api-response.json'));
+    $class->setProperty('releaseResponse', json_encode([releaseFixture('v2.0.0')]));
 
     $release = $class->getLatestReleaseInformationFromGitHub();
 
@@ -365,93 +363,99 @@ test('debug helper does not print debug when not verbose', function () {
     $class->debug('Debug message');
 });
 
-test('determineUpdateStrategy method', function () {
-    $command = new InspectableSelfUpdateCommand();
+it('finds a same-major update and leaves a newer major alone', function () {
+    $class = new InspectableSelfUpdateCommand();
+    $releases = [
+        releaseFixture('v3.1.0'),
+        releaseFixture('v2.1.0'),
+        releaseFixture('v2.0.0'),
+        releaseFixture('v2.2.0', prerelease: true),
+    ];
 
-    $command->setProperty('applicationPath', '/usr/local/bin/hyde');
-    $this->assertSame('direct', $command->determineUpdateStrategy());
+    $chosen = $class->chooseRelease($releases);
 
-    $command->setProperty('applicationPath', '/home/user/.config/composer/vendor/bin/hyde');
-    $this->assertSame('composer', $command->determineUpdateStrategy());
+    expect($chosen['tag_name'])->toBe('v2.1.0')
+        ->and($class->compareVersions(
+            $class->parseVersion($class->getAppVersion()),
+            $class->parseVersion($chosen['tag_name']),
+        ))->toBe($class->constants('STATE_BEHIND'))
+        ->and($class->newerMajorNotice($releases))
+        ->toBe('HydeCLI 3.1.0 is available. This executable only updates within 2.x. Install it from https://github.com/hydephp/cli/releases/tag/v3.1.0');
 });
 
-test('Composer process', function () {
-    Process::swap(new Factory());
-    Process::fake();
+it('reports the current release when this major is already current', function () {
+    $class = new InspectableSelfUpdateCommand();
+    $releases = [
+        releaseFixture('v2.0.0'),
+        releaseFixture('v0.12.1'),
+    ];
 
-    $command = new InspectableSelfUpdateCommand();
-    $command->setProperty('output', Mockery::mock(OutputInterface::class, [
-        'isVerbose' => false,
-        'writeln' => null,
-    ]));
+    $chosen = $class->chooseRelease($releases);
 
-    [$exitCode, $output] = $command->runComposerProcess();
-
-    expect($exitCode)->toBeInt()->toBe(0)
-        ->and($output)->toBeArray()->toBeEmpty();
-
-    Process::assertRan('composer global require hyde/cli');
-})->skipOnWindows();
-
-test('Windows Composer update process', function () {
-    Process::swap(new Factory());
-    Process::fake();
-
-    $command = new InspectableSelfUpdateCommand();
-    $command->setProperty('output', Mockery::mock(OutputInterface::class, [
-        'isVerbose' => false,
-        'writeln' => null,
-    ]));
-
-    $exitCode = $command->runComposerWindowsProcess();
-    expect($exitCode)->toBeInt()->toBe(0);
-
-    // We need to assemble the command here as it may be escaped differently on different systems
-    Process::assertRan(sprintf('powershell -Command "%s"', sprintf("Start-Process -Verb RunAs powershell -ArgumentList '-Command %s'", escapeshellarg('composer global require hyde/cli'))));
+    expect($chosen['tag_name'])->toBe('v2.0.0')
+        ->and($class->compareVersions(
+            $class->parseVersion($class->getAppVersion()),
+            $class->parseVersion($chosen['tag_name']),
+        ))->toBe($class->constants('STATE_UP_TO_DATE'))
+        ->and($class->newerMajorNotice($releases))->toBeNull();
 });
 
-test('failing Windows Composer update process', function () {
-    $command = sprintf('powershell -Command "%s"', sprintf("Start-Process -Verb RunAs powershell -ArgumentList '-Command %s'", escapeshellarg('composer global require hyde/cli')));
+it('ignores a newer major when nothing newer exists on this major', function () {
+    $class = new InspectableSelfUpdateCommand();
+    $releases = [
+        releaseFixture('v3.0.0'),
+        releaseFixture('v2.0.0'),
+        releaseFixture('v3.1.0', draft: true),
+    ];
 
-    Process::swap(new Factory());
-    Process::fake([
-        $command => Process::result(
-            output: 'Test output',
-            errorOutput: 'Test error output',
-            exitCode: 1,
-        ),
-    ]);
+    $chosen = $class->chooseRelease($releases);
 
-    $command = new InspectableSelfUpdateCommand();
-    $command->setProperty('output', Mockery::mock(OutputInterface::class, [
-        'isVerbose' => false,
-        'writeln' => null,
-    ]));
-
-    $exitCode = $command->runComposerWindowsProcess();
-    expect($exitCode)->toBeInt()->toBe(1);
+    expect($chosen['tag_name'])->toBe('v2.0.0')
+        ->and($class->newerMajorNotice($releases))
+        ->toContain('HydeCLI 3.0.0 is available')
+        ->toContain('https://github.com/hydephp/cli/releases/tag/v3.0.0')
+        ->not->toContain('3.1.0');
 });
+
+it('does not install anything when the only releases of this major are prereleases', function () {
+    $class = new InspectableSelfUpdateCommand();
+    $releases = [
+        releaseFixture('v2.1.0', prerelease: true),
+        releaseFixture('v2.0.0-rc.1', prerelease: true),
+    ];
+
+    expect($class->chooseRelease($releases))->toBeNull()
+        ->and($class->newerMajorNotice($releases))->toBeNull();
+});
+
+function releaseFixture(string $tag, bool $prerelease = false, bool $draft = false): array
+{
+    $release = json_decode((string) file_get_contents(__DIR__.'/../Fixtures/general/github-release-api-response.json'), true);
+    $release['tag_name'] = $tag;
+    $release['prerelease'] = $prerelease;
+    $release['draft'] = $draft;
+
+    return $release;
+}
 
 /**
  * @noinspection PhpIllegalPsrClassPathInspection
  *
  * @method GitHubReleaseData getLatestReleaseInformationFromGitHub()
- * @method string makeGitHubApiResponse()
+ * @method array releaseList()
+ * @method array|null chooseRelease(array $releases)
+ * @method string|null newerMajorNotice(array $releases)
  * @method string getUserAgent()
  * @method array parseVersion(string $semver)
+ * @method string getAppVersion()
  * @method int compareVersions(array $currentVersion, array $latestVersion)
  * @method string findApplicationPath()
  * @method void printVersionStateInformation(int $state)
- * @method void updateApplication(string $strategy)
- * @method string determineUpdateStrategy()
  * @method void updateDirectly()
  * @method void downloadFile(string $url, string $destination)
  * @method bool verifySignature(string $phar, string $signature)
  * @method void replaceApplication(string $downloadedFile)
  * @method void moveFile(string $downloadedFile, string $applicationPath)
- * @method void updateViaComposer()
- * @method array runComposerProcess()
- * @method int runComposerWindowsProcess()
  * @method void debug(string $message)
  * @method void printNewlineIfVerbose()
  * @method void handleException(Throwable $exception)

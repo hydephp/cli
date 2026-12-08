@@ -14,7 +14,6 @@ use RuntimeException;
 use Illuminate\Support\Str;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Process;
 use App\Commands\Internal\Support\GitHubReleaseData;
 use App\Commands\Internal\ReportsSelfUpdateCommandIssues;
 
@@ -24,28 +23,24 @@ use function umask;
 use function config;
 use function filled;
 use function rename;
-use function defined;
-use function dirname;
 use function explode;
 use function implode;
 use function sprintf;
 use function tempnam;
 use function in_array;
+use function is_array;
 use function passthru;
 use function array_map;
 use function is_writable;
 use function json_decode;
-use function str_contains;
 use function array_combine;
 use function clearstatcache;
-use function escapeshellarg;
-use function openssl_verify;
+use function preg_match;
 use function extension_loaded;
 use function sys_get_temp_dir;
 use function file_get_contents;
 use function gc_collect_cycles;
 use function get_included_files;
-use function openssl_pkey_get_public;
 
 /**
  *
@@ -61,18 +56,13 @@ class SelfUpdateCommand extends Command
     protected $signature = 'self-update {--check : Check for a new version without updating}';
 
     /** @var string */
-    protected $description = 'Update the Hyde executable to the latest version.';
+    protected $description = 'Update the Hyde executable to the latest release of this major version.';
 
     protected const STATE_BEHIND = 1;
     protected const STATE_UP_TO_DATE = 2;
     protected const STATE_AHEAD = 3;
 
-    protected const STRATEGY_DIRECT = 'direct';
-    protected const STRATEGY_COMPOSER = 'composer';
-
-    protected const COMPOSER_COMMAND = 'composer global require hyde/cli';
-
-    /** The latest release information from the GitHub API. */
+    /** The same-major release this command may install. */
     protected GitHubReleaseData $release;
 
     /**
@@ -97,12 +87,25 @@ class SelfUpdateCommand extends Command
             $this->applicationPath = $this->findApplicationPath();
             $this->debug("Application path: $this->applicationPath");
 
-            $strategy = $this->determineUpdateStrategy();
+            $this->debug('Getting the release list from GitHub...');
+            $releases = $this->releaseList();
 
-            $this->debug('Update strategy: '.($strategy === self::STRATEGY_COMPOSER ? 'Composer' : 'Direct download'));
+            $notice = $this->newerMajorNotice($releases);
 
-            $this->debug('Getting the latest release information from GitHub...');
-            $this->release = $this->getLatestReleaseInformationFromGitHub();
+            if ($notice !== null) {
+                $this->printNewlineIfVerbose();
+                $this->line($notice);
+            }
+
+            $chosen = $this->chooseRelease($releases);
+
+            if ($chosen === null) {
+                $this->line(sprintf('<info>No stable %d.x release is available.</info>', $this->applicationMajor()));
+
+                return Command::SUCCESS;
+            }
+
+            $this->release = new GitHubReleaseData($chosen);
 
             $currentVersion = $this->parseVersion($this->getAppVersion());
             $this->debug('Current version: v'.implode('.', $currentVersion));
@@ -125,7 +128,7 @@ class SelfUpdateCommand extends Command
 
             $this->info('Updating to the latest version...');
 
-            $this->updateApplication($strategy);
+            $this->updateDirectly();
 
             $this->printNewlineIfVerbose();
 
@@ -144,18 +147,139 @@ class SelfUpdateCommand extends Command
 
     protected function getLatestReleaseInformationFromGitHub(): GitHubReleaseData
     {
+        $chosen = $this->chooseRelease($this->releaseList());
+
+        if ($chosen === null) {
+            throw new RuntimeException(sprintf('No stable %d.x release is available.', $this->applicationMajor()));
+        }
+
+        return new GitHubReleaseData($chosen);
+    }
+
+    /** @return list<array<string, mixed>> */
+    protected function releaseList(): array
+    {
         /** @see tests/Fixtures/general/github-release-api-response.json */
         $data = json_decode($this->releaseResponse ?? $this->makeGitHubApiResponse(), true);
 
-        return new GitHubReleaseData($data);
+        if (! is_array($data) || ! array_is_list($data)) {
+            throw new RuntimeException('The release list from GitHub could not be read.');
+        }
+
+        return $data;
     }
 
     protected function makeGitHubApiResponse(): string
     {
-        return Http::withHeaders([
-            'User-Agent' => $this->getUserAgent(),
-            'Accept' => 'application/vnd.github.v3+json',
-        ])->get('https://api.github.com/repos/hydephp/cli/releases/latest')->body();
+        $releases = [];
+
+        // One page is not enough: the repository already has more than a hundred
+        // releases, and a later major would otherwise push this one off the first page.
+        for ($page = 1; $page <= 20; $page++) {
+            $batch = Http::withHeaders([
+                'User-Agent' => $this->getUserAgent(),
+                'Accept' => 'application/vnd.github.v3+json',
+            ])->get('https://api.github.com/repos/hydephp/cli/releases', [
+                'per_page' => 100,
+                'page' => $page,
+            ])->throw()->json();
+
+            if (! is_array($batch) || $batch === [] || ! array_is_list($batch)) {
+                break;
+            }
+
+            $releases = [...$releases, ...$batch];
+
+            if (count($batch) < 100) {
+                break;
+            }
+        }
+
+        return json_encode($releases, JSON_THROW_ON_ERROR);
+    }
+
+    protected function applicationMajor(): int
+    {
+        return (int) explode('.', Application::APP_VERSION)[0];
+    }
+
+    /**
+     * The highest stable release whose major matches this executable.
+     *
+     * @param  list<array<string, mixed>>  $releases
+     * @return array<string, mixed>|null
+     */
+    protected function chooseRelease(array $releases): ?array
+    {
+        foreach ($this->stableReleases($releases) as $release) {
+            if ($this->releaseMajor($release) === $this->applicationMajor()) {
+                return $release;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * One line when a newer major exists. That release is never installed.
+     *
+     * @param  list<array<string, mixed>>  $releases
+     */
+    protected function newerMajorNotice(array $releases): ?string
+    {
+        foreach ($this->stableReleases($releases) as $release) {
+            if ($this->releaseMajor($release) <= $this->applicationMajor()) {
+                continue;
+            }
+
+            $tag = ltrim((string) $release['tag_name'], 'v');
+
+            return sprintf(
+                'HydeCLI %s is available. This executable only updates within %d.x. Install it from https://github.com/hydephp/cli/releases/tag/v%s',
+                $tag,
+                $this->applicationMajor(),
+                $tag
+            );
+        }
+
+        return null;
+    }
+
+    /**
+     * Stable releases, newest first. Drafts, prereleases and non-semver tags are dropped.
+     *
+     * @param  list<array<string, mixed>>  $releases
+     * @return list<array<string, mixed>>
+     */
+    protected function stableReleases(array $releases): array
+    {
+        $stable = [];
+
+        foreach ($releases as $release) {
+            if (! is_array($release) || ($release['draft'] ?? true) || ($release['prerelease'] ?? true)) {
+                continue;
+            }
+
+            $tag = (string) ($release['tag_name'] ?? '');
+
+            if (preg_match('/^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/', $tag) !== 1) {
+                continue;
+            }
+
+            $stable[] = $release;
+        }
+
+        usort($stable, function (array $left, array $right): int {
+            return version_compare(ltrim((string) $right['tag_name'], 'v'), ltrim((string) $left['tag_name'], 'v'));
+        });
+
+        return $stable;
+    }
+
+    /** @param  array<string, mixed>  $release */
+    protected function releaseMajor(array $release): int
+    {
+        return (int) explode('.', ltrim((string) $release['tag_name'], 'v'))[0];
     }
 
     protected function getUserAgent(): string
@@ -219,29 +343,6 @@ class SelfUpdateCommand extends Command
         };
 
         $this->line("<info>$message</info> $suffix");
-    }
-
-    /** @param  self::STRATEGY_*  $strategy */
-    protected function updateApplication(string $strategy): void
-    {
-        $this->printNewlineIfVerbose();
-        $this->debug('Updating the application...');
-
-        match ($strategy) {
-            self::STRATEGY_DIRECT => $this->updateDirectly(),
-            self::STRATEGY_COMPOSER => $this->updateViaComposer(),
-        };
-    }
-
-    /** @return self::STRATEGY_* */
-    protected function determineUpdateStrategy(): string
-    {
-        // Check if the application is installed via Composer
-        if (Str::contains($this->applicationPath, 'composer', true)) {
-            return self::STRATEGY_COMPOSER;
-        }
-
-        return self::STRATEGY_DIRECT;
     }
 
     protected function updateDirectly(): void
@@ -357,81 +458,6 @@ class SelfUpdateCommand extends Command
         // Release the file handle
         clearstatcache(true, $applicationPath);
         gc_collect_cycles(); // Force the lock to be released
-    }
-
-    protected function updateViaComposer(): void
-    {
-        // Check if the application path is writable
-        if (! is_writable($this->applicationPath)) {
-            throw new RuntimeException('The application path is not writable. Please rerun the command with elevated privileges.');
-        }
-
-        // Check if the directory is writable
-        if (! is_writable(dirname($this->applicationPath))) {
-            throw new RuntimeException('The application path is not writable. Please rerun the command with elevated privileges.');
-        }
-
-        $this->debug('Updating via Composer...');
-
-        [$exitCode, $output] = $this->runComposerProcess();
-
-        if ($exitCode !== 0) {
-            $this->error('The Composer command failed with exit code '.$exitCode);
-        }
-
-        if (str_contains(implode("\n", $output), 'Failed to open stream: Permission denied')) {
-            $this->error('The application path is not writable. Please rerun the command with elevated privileges.');
-            $this->info('You can also try copying the command below and running it manually:');
-            $this->warn(self::COMPOSER_COMMAND);
-        }
-
-        if ($exitCode !== 0) {
-            $this->exit($exitCode);
-        }
-    }
-
-    /** @return array{0: int, 1: array<string>} */
-    protected function runComposerProcess(): array
-    {
-        $command = self::COMPOSER_COMMAND;
-
-        if (PHP_OS_FAMILY === 'Windows') {
-            // We need to exit here so we can release the binary as Composer can't modify it when we are using it
-            $this->exit($this->runComposerWindowsProcess());
-        }
-
-        $output = [];
-        $process = Process::timeout(30);
-
-        $result = $process->run($command, function (string $type, string $buffer) use (&$output): void {
-            // $this->output->writeln('<fg=gray> > '.trim($buffer).'</>');
-            $output[] = $buffer;
-        });
-
-        return [$result->exitCode(), $output];
-    }
-
-    protected function runComposerWindowsProcess(): int
-    {
-        $command = self::COMPOSER_COMMAND;
-
-        // We need to run Composer as an administrator on Windows, so we use PowerShell to request a UAC prompt if needed.
-        $powerShell = sprintf("Start-Process -Verb RunAs powershell -ArgumentList '-Command %s'", escapeshellarg($command));
-        $command = 'powershell -Command "'.$powerShell.'"';
-        $this->debug("Running command: $command");
-
-        $result = Process::run($command);
-
-        $exitCode = $result->exitCode();
-
-        if ($exitCode !== 0) {
-            $this->error('The Composer command failed with exit code '.$exitCode);
-            $this->output->writeln($result->errorOutput());
-        } else {
-            $this->info('The installation will continue in a new window as you may need to provide administrator permissions.');
-        }
-
-        return $exitCode;
     }
 
     protected function printNewApplicationVersion(): void
