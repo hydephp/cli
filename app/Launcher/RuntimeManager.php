@@ -30,7 +30,6 @@ use function file_get_contents;
 use function sys_get_temp_dir;
 use function clearstatcache;
 use function max;
-use function glob;
 use function feof;
 use function fread;
 use function strpos;
@@ -223,7 +222,10 @@ final class RuntimeManager
 
         $this->install($temporary, $target, $checksum);
 
-        $this->pruneStaleArchives($directory, $target);
+        // Sibling archives stay. They are other builds of this executable that share
+        // the PHP version, named by their own checksum. `hyde serve` re-reads its
+        // archive on every request, so deleting one out from under a running server
+        // ends that server. Two pinned CLI versions use this same directory.
 
         return $target;
     }
@@ -353,16 +355,6 @@ final class RuntimeManager
 
         fclose($source);
         fclose($target);
-    }
-
-    /** Remove archives left behind by previous versions of the executable. */
-    private function pruneStaleArchives(string $directory, string $keep): void
-    {
-        foreach (glob($directory.'/app-*.phar') ?: [] as $archive) {
-            if ($archive !== $keep) {
-                @unlink($archive);
-            }
-        }
     }
 
     /** The version of the PHP runtime this executable ships, or the running version when there is none. */
