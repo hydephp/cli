@@ -12,6 +12,8 @@ use function getenv;
 use function realpath;
 use function array_merge;
 use function array_values;
+use function strpos;
+use function substr;
 use function str_starts_with;
 
 /**
@@ -175,12 +177,16 @@ class ProjectDispatcher
     }
 
     /**
-     * Does the given file look like a PHP script rather than a native binary?
+     * Does the given file look like a PHP script rather than a native binary or another language?
      *
-     * The project's entry point is run by the bundled PHP runtime, so handing it a
-     * compiled executable would fail in a way that says nothing useful. A script has
-     * to *open* with a shebang or a PHP tag; matching anywhere in the file would
-     * accept a binary that happens to contain the bytes somewhere inside it.
+     * The project's entry point is run by the bundled PHP runtime. A compiled executable
+     * fails in a way that says nothing useful. Another language's script that merely
+     * starts with a shebang is worse: PHP skips that line, prints the rest of the file
+     * as text, and exits 0, which the launcher would report as a successful build.
+     *
+     * A script has to open with a PHP tag, optionally after one shebang line. Matching
+     * anywhere in the file would accept a binary that happens to contain the bytes
+     * somewhere inside it.
      */
     protected function isPhpScript(string $path): bool
     {
@@ -190,10 +196,20 @@ class ProjectDispatcher
             return false;
         }
 
-        $head = ltrim((string) fread($handle, 64), "\xEF\xBB\xBF \t\r\n");
+        $head = ltrim((string) fread($handle, 512), "\xEF\xBB\xBF \t\r\n");
 
         fclose($handle);
 
-        return str_starts_with($head, '#!') || str_starts_with($head, '<?php') || str_starts_with($head, '<?=');
+        if (str_starts_with($head, '#!')) {
+            $newline = strpos($head, "\n");
+
+            if ($newline === false) {
+                return false;
+            }
+
+            $head = ltrim(substr($head, $newline + 1), " \t\r\n");
+        }
+
+        return str_starts_with($head, '<?php') || str_starts_with($head, '<?=');
     }
 }

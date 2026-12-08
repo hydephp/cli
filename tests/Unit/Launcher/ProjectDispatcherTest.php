@@ -59,6 +59,21 @@ it('accepts a composer project that is fully installed', function () {
     (new ProjectDispatcher())->guardAgainstBrokenInstall(Project::composer($path, $path));
 })->throwsNoExceptions();
 
+it('accepts an entry point whose shebang is followed by a PHP tag', function () {
+    $path = TemporaryProject::composer(['hyde' => "#!/usr/bin/env php\n<?php\n"]);
+
+    (new ProjectDispatcher())->guardAgainstBrokenInstall(Project::composer($path, $path));
+})->throwsNoExceptions();
+
+it('refuses a non-PHP script that only starts with a shebang', function () {
+    // PHP skips the shebang and, with no opening tag, prints the rest of the file
+    // and exits 0. That has to be a refusal here, not a successful dispatch.
+    $path = TemporaryProject::composer(['hyde' => "#!/bin/sh\necho building\n"]);
+
+    expect(fn () => (new ProjectDispatcher())->guardAgainstBrokenInstall(Project::composer($path, $path)))
+        ->toThrow(LauncherException::class, 'not a PHP script');
+});
+
 it('refuses to dispatch a portable project', function () {
     $path = TemporaryProject::portable();
 
