@@ -1,12 +1,12 @@
 name: Runtime Acceptance
 
-# `stable` is deliberately absent: publish-release.yml owns that branch, and building five
-# artifacts means compiling PHP five times, so it happens once per pipeline.
+# Releases are cut from 2.x. `stable` stays off this list: it is no longer the
+# release branch, and building five artifacts means compiling PHP five times.
 on:
   push:
-    branches: [ "master", "v3", "release/**" ]
+    branches: [ "master", "2.x", "v3", "release/**" ]
   pull_request:
-    branches: [ "master", "v3", "release/**" ]
+    branches: [ "master", "2.x", "v3", "release/**" ]
 
 # Runtime CI. Nothing here may install PHP, Composer, or a vendor directory. The whole
 # point of these jobs is that the artifact works on a machine that has none of them.
@@ -219,17 +219,8 @@ jobs:
           php-version: "8.4"
           extensions: fileinfo, mbstring, dom, simplexml, xmlwriter
 
-      # The fixture resolves the framework from the v3 monorepo, the same way the CLI
-      # does, so that what it dispatches into is a real v3 dependency graph.
-      - name: Check out the HydePHP v3 development line
-        shell: bash
-        run: bash bin/sync-develop.sh
-
       - name: Install the fixture project's own dependency graph
         run: composer install --no-interaction --no-progress --prefer-dist --working-dir=tests/Fixtures/composer-project
-
-      - name: Re-mirror the fixture's development packages
-        run: composer reinstall hyde/framework hyde/realtime-compiler --no-interaction --no-progress --working-dir=tests/Fixtures/composer-project
 
       - uses: actions/download-artifact@v4
         with:

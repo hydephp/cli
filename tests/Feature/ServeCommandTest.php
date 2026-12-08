@@ -70,7 +70,23 @@ it('tells the server process where the application lives', function () {
     expect($environment)->toHaveKeys(['HYDE_AUTOLOAD_PATH', 'HYDE_BOOTSTRAP_PATH', 'HYDE_WORKING_DIR', 'HYDE_TEMP_DIR', 'HYDE_BUNDLED_STYLESHEET'])
         ->and($environment['HYDE_WORKING_DIR'])->toBe($path)
         ->and($environment['HYDE_AUTOLOAD_PATH'])->toEndWith('vendor/autoload.php')
-        ->and($environment['HYDE_BOOTSTRAP_PATH'])->toEndWith('app/bootstrap.php');
+        ->and($environment['HYDE_BOOTSTRAP_PATH'])->toEndWith('app/bootstrap.php')
+        ->and($environment['HYDE_BUNDLED_STYLESHEET'])->toEndWith('runtime/app.css')
+        ->and(is_file($environment['HYDE_BUNDLED_STYLESHEET']))->toBeTrue();
+});
+
+it('tells the server which media directories the project uses', function () {
+    $path = TemporaryProject::portable([
+        'assets/.gitkeep' => '',
+        'hyde.yml' => "media_directory: assets\n",
+    ]);
+
+    $this->boot($path);
+
+    $environment = inspectableServeCommand($this->app)->environment();
+
+    expect($environment['HYDE_SERVER_MEDIA_DIRECTORY'])->toBe('assets')
+        ->and($environment['HYDE_SERVER_MEDIA_OUTPUT_DIRECTORY'])->toBe('assets');
 });
 
 it('keeps its temporary files out of the project', function () {

@@ -211,6 +211,8 @@ the configured media output path.</p>
   </span><span class="ansi-32">    --vite</span><span class="ansi-39">            Build frontend assets using Vite
   </span><span class="ansi-32">    --pretty-urls</span><span class="ansi-39">     Should links in output use pretty URLs?
   </span><span class="ansi-32">    --no-api</span><span class="ansi-39">          Disable API calls, for example, Torchlight
+  </span><span class="ansi-32">    --run-dev</span><span class="ansi-39">         [Removed] Use --vite instead
+  </span><span class="ansi-32">    --run-prod</span><span class="ansi-39">        [Removed] Use --vite instead
   </span><span class="ansi-32">-h, --help</span><span class="ansi-39">            Display help for the given command. When no command is given display help for the </span><span class="ansi-32">list</span><span class="ansi-39"> command
   </span><span class="ansi-32">    --silent</span><span class="ansi-39">          Do not output any message
   </span><span class="ansi-32">-q, --quiet</span><span class="ansi-39">           Only errors are displayed. All other output is suppressed
@@ -427,11 +429,36 @@ the configured media output path.</p>
 </section>
 
 <section>
+<h2>rebuild</h2>
+
+<pre class="terminal-screen"><div class="signature"><span class="caret">$ </span>hyde rebuild<span class="caret"> [options] [arguments]</span></div>
+<span class="ansi-0"></span><span class="ansi-33">Description:</span><span class="ansi-39">
+  Run the static site builder for a single file
+
+</span><span class="ansi-33">Usage:</span><span class="ansi-39">
+  rebuild &lt;path&gt;
+
+</span><span class="ansi-33">Arguments:</span><span class="ansi-39">
+  </span><span class="ansi-32">path</span><span class="ansi-39">                  The relative file path (example: _posts/hello-world.md)
+
+</span><span class="ansi-33">Options:</span><span class="ansi-39">
+  </span><span class="ansi-32">-h, --help</span><span class="ansi-39">            Display help for the given command. When no command is given display help for the </span><span class="ansi-32">list</span><span class="ansi-39"> command
+  </span><span class="ansi-32">    --silent</span><span class="ansi-39">          Do not output any message
+  </span><span class="ansi-32">-q, --quiet</span><span class="ansi-39">           Only errors are displayed. All other output is suppressed
+  </span><span class="ansi-32">-V, --version</span><span class="ansi-39">         Display this application version
+  </span><span class="ansi-32">    --ansi|--no-ansi</span><span class="ansi-39">  Force (or disable --no-ansi) ANSI output
+  </span><span class="ansi-32">-n, --no-interaction</span><span class="ansi-39">  Do not ask any interactive question
+  </span><span class="ansi-32">    --env[=ENV]</span><span class="ansi-39">       The environment the command should run under
+  </span><span class="ansi-32">-v|vv|vvv, --verbose</span><span class="ansi-39">  Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug</span></pre>
+
+</section>
+
+<section>
 <h2>self-update</h2>
 
 <pre class="terminal-screen"><div class="signature"><span class="caret">$ </span>hyde self-update<span class="caret"> [options] [arguments]</span></div>
 <span class="ansi-0"></span><span class="ansi-33">Description:</span><span class="ansi-39">
-  Update the Hyde executable to the latest version.
+  Update the Hyde executable to the latest release of this major version.
 
 </span><span class="ansi-33">Usage:</span><span class="ansi-39">
   self-update [options]
@@ -868,7 +895,7 @@ the configured media output path.</p>
 </main>
 <footer>
     <p>
-        Manual for the <a href="https://hydephp.github.io/cli?ref=manual">HydePHP CLI</a> - Version v3.0.0-dev (CLI v0.12.0)
+        Manual for the <a href="https://hydephp.github.io/cli?ref=manual">HydePHP CLI</a> - Version v2.0.3 (CLI v2.0.0)
     </p>
     <p>
         <small>Content distributed under the HydePHP <a href="https://hydephp.com/license" rel="nofollow">MIT License</a>, dual-licensed as <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="nofollow">CC BY 4.0</a>.</small>

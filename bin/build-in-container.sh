@@ -3,12 +3,7 @@
 #
 # Build the Linux executable inside a container.
 #
-# The CLI resolves the framework from the sibling `develop@master` checkout through a
-# Composer path repository, so the container needs both trees. They are mounted so that
-# the relative path in `composer.json` resolves the same way it does on the host:
-# `/src/../develop` is `/develop`.
-#
-#   docker run --rm -v "$PWD/cli":/src -v "$PWD/develop":/develop -w /src \
+#   docker run --rm -v "$PWD":/src -w /src \
 #       php:8.4-cli-alpine sh /src/bin/build-in-container.sh
 #
 # The mount points matter beyond taste: static-php-cli bakes absolute paths into the
@@ -23,12 +18,6 @@ apk add --no-cache bash git curl wget unzip xz build-base autoconf automake libt
 
 curl -fsSL -o /usr/local/bin/composer https://getcomposer.org/composer-stable.phar
 chmod +x /usr/local/bin/composer
-
-if [ ! -d /develop/packages ]; then
-    echo "The develop@master checkout is not mounted at /develop." >&2
-    echo "See the docker run line at the top of this script." >&2
-    exit 1
-fi
 
 cd /src
 

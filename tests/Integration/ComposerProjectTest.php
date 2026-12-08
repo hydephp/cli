@@ -35,8 +35,7 @@ it('dispatches into the project rather than running the embedded application', f
 
     // The project prints its own version banner, built by its own application. The
     // executable's banner names both versions at once, so that composite is what has to
-    // be absent — the numbers themselves are no longer a discriminator now that the CLI
-    // and the framework are both on 3.0.
+    // be absent.
     expect($result['status'])->toBe(0)
         ->and($result['output'])->toContain(Hyde\Foundation\HydeKernel::VERSION)
         ->and($result['output'])->not->toContain('- (HydePHP');
@@ -120,27 +119,26 @@ it('dispatches from a subdirectory of the project', function () {
 
 /*
 |--------------------------------------------------------------------------
-| The dispatched project runs HydePHP v3
+| The dispatched project runs published HydePHP v2
 |--------------------------------------------------------------------------
 |
-| The fixture resolves the framework from the develop@master monorepo through a
-| Composer path repository, so what runs here is the v3 development line rather
-| than a published package. These assert on behaviour that differs between the
-| two lines, since the version string does not.
+| The fixture installs hyde/framework from Packagist. These assert on behaviour
+| the project's own graph has, which is not the executable's embedded copy.
 |
 */
 
-it('dispatches into a project whose own dependency graph is v3', function () {
+it('dispatches into a project whose own dependency graph is v2', function () {
     $result = Executable::run(['list', '--no-ansi'], FIXTURE);
 
     // The command list belongs to the project's framework, not the executable's.
+    // v2 still registers rebuild.
     expect($result['status'])->toBe(0)
         ->and($result['output'])->toContain('build')
-        ->and($result['output'])->not->toContain('rebuild');
+        ->and($result['output'])->toContain('rebuild');
 });
 
-it('builds the project with the v3 markdown pipeline', function () {
-    file_put_contents(FIXTURE.'/_pages/v3-probe.md', <<<'MD'
+it('builds the project with the v2 markdown pipeline', function () {
+    file_put_contents(FIXTURE.'/_pages/v2-probe.md', <<<'MD'
     # Probe
 
     ```php title="app/Model.php"
@@ -153,13 +151,11 @@ it('builds the project with the v3 markdown pipeline', function () {
 
         expect($result['status'])->toBe(0);
 
-        // The title modifier and the code block view are both v3; a v2 project would
-        // have left the modifier in the info string and rendered no label at all.
-        expect(file_get_contents(FIXTURE.'/_site/v3-probe.html'))
-            ->toContain('hyde-code-block-label')
-            ->toContain('app/Model.php');
+        expect(file_get_contents(FIXTURE.'/_site/v2-probe.html'))
+            ->toContain('Hello World!')
+            ->not->toContain('hyde-code-block-label');
     } finally {
-        @unlink(FIXTURE.'/_pages/v3-probe.md');
-        @unlink(FIXTURE.'/_site/v3-probe.html');
+        @unlink(FIXTURE.'/_pages/v2-probe.md');
+        @unlink(FIXTURE.'/_site/v2-probe.html');
     }
 });

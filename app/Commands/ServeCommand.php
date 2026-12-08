@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Commands;
 
 use Phar;
+use Hyde\Hyde;
 use App\Launcher\Project;
 use App\Launcher\RuntimeManager;
-use App\Support\BundledStylesheet;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Hyde\RealtimeCompiler\Console\Commands\ServeCommand as BaseServeCommand;
@@ -60,10 +60,17 @@ class ServeCommand extends BaseServeCommand
             'HYDE_BOOTSTRAP_PATH' => $this->resourcePath('app/bootstrap.php'),
             'HYDE_WORKING_DIR' => $this->laravel->basePath(),
             'HYDE_TEMP_DIR' => $this->temporaryDirectory(),
+            // Hyde 2's serve command does not publish these. The generated router
+            // uses them to recognise the configured media output path.
+            'HYDE_SERVER_MEDIA_DIRECTORY' => Hyde::getMediaDirectory(),
+            'HYDE_SERVER_MEDIA_OUTPUT_DIRECTORY' => Hyde::getMediaOutputDirectory(),
         ]);
 
         if ($this->laravel->make(Project::class)->isPortable()) {
-            $environment['HYDE_BUNDLED_STYLESHEET'] = BundledStylesheet::path();
+            // The server is a separate PHP process. It cannot open the micro
+            // executable as a phar, so this has to be the copy inside the
+            // extracted archive, the same way the autoload path is.
+            $environment['HYDE_BUNDLED_STYLESHEET'] = $this->resourcePath('runtime/'.RuntimeManager::STYLESHEET_FILE);
         }
 
         return $environment;

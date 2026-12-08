@@ -46,7 +46,7 @@ it('serves a portable project over HTTP with no PHP available', function () {
         ->toContain('Served Site')
         ->toContain('media/app.css')
         ->and($this->server->get('/media/app.css'))
-        ->toContain('tailwindcss');
+        ->toContain('--tw-');
 });
 
 it('serves a user stylesheet instead of the bundled fallback', function () {
@@ -74,7 +74,7 @@ it('serves the bundled stylesheet from a configured media directory', function (
     $html = $this->server->get('/');
 
     expect($html)->toContain('assets/app.css')
-        ->and($this->server->get('/assets/app.css'))->toContain('tailwindcss');
+        ->and($this->server->get('/assets/app.css'))->toContain('--tw-');
 });
 
 it('starts the server with the bundled runtime rather than a system PHP', function () {

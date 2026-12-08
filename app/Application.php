@@ -17,11 +17,11 @@ class Application extends \Hyde\Foundation\Application
     /**
      * The HydeCLI version.
      *
-     * This is the version of the *executable*, and is independent of the HydePHP
-     * framework version. The 0.11.x CLI line embeds and supports the unreleased HydePHP
-     * v3 development line, but the two versions must never be made to track each other.
+     * The executable's major version is the Hyde major it embeds. 2.x embeds Hyde 2.
+     * A Composer project can still declare any Hyde version; this constant only
+     * decides which generation `hyde new --composer` asks Packagist for.
      */
-    final public const APP_VERSION = '0.12.1';
+    final public const APP_VERSION = '2.0.0';
 
     /**
      * Get the path to the cached packages.php file.

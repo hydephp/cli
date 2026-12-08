@@ -38,7 +38,7 @@ it('builds the bundled stylesheet locally without changing the source media dire
         ->and(file_get_contents($path.'/_site/index.html'))
         ->toContain('media/app.css')
         ->and(file_get_contents($path.'/_site/media/app.css'))
-        ->toContain('tailwindcss');
+        ->toContain('--tw-');
 });
 
 it('prefers and preserves a user stylesheet', function () {

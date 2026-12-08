@@ -25,6 +25,12 @@ function bump_application_version(string $version, string $type): string
 
     $parts = array_map('intval', explode('.', preg_split('/[-+]/', $version, 2)[0]));
 
+    // There is no CLI 1.x. The first release of this line is 2.0.0, so a major
+    // bump of the 0.x versions this repository used to publish lands there.
+    if ($type === 'major' && $parts[0] === 0) {
+        return '2.0.0';
+    }
+
     $index = match ($type) {
         'major' => 0,
         'minor' => 1,

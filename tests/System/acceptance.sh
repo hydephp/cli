@@ -207,11 +207,17 @@ else
     fail "make:page wrote the file"
 fi
 
-echo "==> HydePHP v3"
+echo "==> HydePHP v2"
 
 # The version constant is a claim about the code; the checks after it are the evidence.
 
-assert_contains "info reports a v3 framework version" "$INFO_OUTPUT" "3.0.0-dev"
+FRAMEWORK="$(printf '%s\n' "$INFO_OUTPUT" | sed -n 's/^Framework:[[:space:]]*//p')"
+case "$FRAMEWORK" in
+    2.*) pass "info reports a 2.x framework" ;;
+    *) fail "info reports a 2.x framework" "got: ${FRAMEWORK:-<empty>}" ;;
+esac
+
+assert_contains "info reports CLI 2.0.0" "$INFO_OUTPUT" "2.0.0"
 
 LIST_OUTPUT="$(cd "$SITE" && "$HYDE" list --no-ansi 2>&1)"
 
@@ -219,23 +225,29 @@ assert_contains "the list separates the CLI's own commands" "$LIST_OUTPUT" "Hyde
 assert_contains "the list separates the project's commands" "$LIST_OUTPUT" "Hyde project"
 
 if printf '%s' "$LIST_OUTPUT" | grep -q 'rebuild'; then
-    fail "the rebuild command v3 removed is absent"
+    pass "the v2 rebuild command is present"
 else
-    pass "the rebuild command v3 removed is absent"
+    fail "the v2 rebuild command is present"
 fi
 
-printf -- '# Probe\n\n```php title="app/Model.php"\necho 1;\n```\n' > "$SITE/_pages/v3-probe.md"
-mkdir -p "$SITE/_static"
-printf 'example.com\n' > "$SITE/_static/CNAME"
+printf -- '# Probe\n\n```php title="app/Model.php"\necho 1;\n```\n' > "$SITE/_pages/v2-probe.md"
 printf 'stray\n' > "$SITE/_site/stray.txt"
 
 (cd "$SITE" && "$HYDE" build --no-ansi >/dev/null 2>&1) || true
 
-assert_file_contains "a code block title renders a v3 label" "$SITE/_site/v3-probe.html" "hyde-code-block-label"
-assert_file_contains "_static files are copied to the site root" "$SITE/_site/CNAME" "example.com"
-assert_missing "the output directory is emptied completely" "$SITE/_site/stray.txt"
+if [ -f "$SITE/_site/v2-probe.html" ] && ! grep -q 'hyde-code-block-label' "$SITE/_site/v2-probe.html"; then
+    pass "a code block is not given a v3 label"
+else
+    fail "a code block is not given a v3 label"
+fi
 
-rm -f "$SITE/_pages/v3-probe.md"
+if [ -f "$SITE/_site/stray.txt" ]; then
+    pass "non-html output files are kept"
+else
+    fail "non-html output files are kept"
+fi
+
+rm -f "$SITE/_pages/v2-probe.md"
 
 echo "==> Configuration"
 

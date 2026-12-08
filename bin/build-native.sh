@@ -42,9 +42,14 @@ read_composer() {
     php -r '$c = json_decode(file_get_contents($argv[1]), true); echo $c["composer"][$argv[2]];' "$CONFIG" "$1"
 }
 
+read_stylesheet() {
+    php -r '$c = json_decode(file_get_contents($argv[1]), true); echo $c["stylesheet"][$argv[2]];' "$CONFIG" "$1"
+}
+
 PHP_VERSION="$(read_config php)"
 COMPOSER_VERSION="$(read_composer version)"
 COMPOSER_CHECKSUM="$(read_composer sha256)"
+STYLESHEET_VERSION="$(read_stylesheet version)"
 
 case "$(uname -s)" in
     Darwin) TARGET="macos" ;;
@@ -57,6 +62,7 @@ EXTENSIONS="$(read_extensions "$TARGET")"
 echo "==> HydeCLI native build"
 echo "    PHP version: $PHP_VERSION"
 echo "    Composer:    $COMPOSER_VERSION"
+echo "    Stylesheet:  hyde/hyde $STYLESHEET_VERSION"
 echo "    Extensions:  $EXTENSIONS"
 
 mkdir -p "$WORK"
@@ -86,6 +92,13 @@ if [ "$COMPOSER_ACTUAL" != "$COMPOSER_CHECKSUM" ]; then
 fi
 
 echo "==> Composer $COMPOSER_VERSION verified"
+
+# The production stylesheet bundled for Portable projects. Pinned the same way
+# Composer is: an exact upstream file, hashed on every build, cached copy included.
+STYLESHEET_FILE="$WORK/hyde-app-$STYLESHEET_VERSION.css"
+
+echo "==> Fetching the Hyde $STYLESHEET_VERSION stylesheet"
+php "$ROOT/bin/fetch-stylesheet.php" "$STYLESHEET_FILE"
 
 if [ "$SKIP_SPC" -eq 0 ]; then
     if [ ! -x "$WORK/spc" ]; then
@@ -127,20 +140,12 @@ done
 echo "==> Installing production dependencies"
 composer install --no-interaction --no-progress --prefer-dist --no-dev --optimize-autoloader --working-dir="$ROOT"
 
-# A path repository's contents change whenever the develop checkout moves, while the lock
-# stays identical, so an install that reused an existing vendor directory can be holding a
-# stale framework. Re-mirroring is a local copy.
-echo "==> Re-mirroring the development packages"
-composer reinstall hyde/framework hyde/realtime-compiler --no-interaction --no-progress --working-dir="$ROOT"
-
-echo "==> Verifying the embedded dependency graph is v3"
-php "$ROOT/bin/verify-v3-graph.php"
-
 echo "==> Building the executable"
 php -d phar.readonly=0 "$ROOT/bin/build-phar.php" \
     --micro="$MICRO" \
     --runtime="$RUNTIME" \
     --composer="$COMPOSER_PHAR" \
+    --stylesheet="$STYLESHEET_FILE" \
     ${BUILD_ID:+--build="$BUILD_ID"}
 
 echo "==> Restoring development dependencies"

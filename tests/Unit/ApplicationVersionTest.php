@@ -9,8 +9,12 @@ it('bumps the CLI version without following the framework version', function (st
 })->with([
     ['patch', '0.10.14'],
     ['minor', '0.11.0'],
-    ['major', '1.0.0'],
+    ['major', '2.0.0'],
 ]);
+
+it('bumps a 0.x major release to 2.0.0', function (): void {
+    expect(bump_application_version('0.12.1', 'major'))->toBe('2.0.0');
+});
 
 it('rejects malformed versions', function (string $version): void {
     bump_application_version($version, 'patch');

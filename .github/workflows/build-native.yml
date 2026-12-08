@@ -85,14 +85,6 @@ jobs:
           restore-keys: |
             spc-${{ inputs.platform }}-
 
-      # HydePHP v3 is unreleased and untagged, so `hyde/framework` and
-      # `hyde/realtime-compiler` resolve from a develop@master checkout through a
-      # Composer path repository. The build scripts run Composer themselves, so the
-      # checkout has to be in place before either of them starts.
-      - name: Check out the HydePHP v3 development line
-        shell: bash
-        run: bash bin/sync-develop.sh
-
       - name: Build the executable (POSIX)
         if: ${{ inputs.platform != 'windows-x86_64' }}
         run: bin/build-native.sh --build="${GITHUB_SHA::7}"

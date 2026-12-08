@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Application;
 use Hyde\Foundation\HydeKernel;
 use Tests\Support\TemporaryProject;
 
@@ -25,7 +26,7 @@ it('reports a portable project and the embedded framework', function () {
 
     expect($this->consoleOutput())
         ->toContain('Hyde CLI:')
-        ->toContain('3.0.0')
+        ->toContain(Application::APP_VERSION)
         ->toContain('Project type: Portable')
         ->toContain('Framework:')
         ->toContain(HydeKernel::VERSION.' (embedded)')

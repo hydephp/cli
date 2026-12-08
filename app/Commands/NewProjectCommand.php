@@ -18,9 +18,6 @@ use Hyde\Console\ConsoleServiceProvider;
 use function app;
 use function trim;
 use function explode;
-use function getenv;
-use function is_string;
-use function json_encode;
 use function substr;
 use function is_dir;
 use function sprintf;
@@ -42,9 +39,6 @@ class NewProjectCommand extends Command
 
     /** @var string */
     protected $description = 'Create a new Hyde project.';
-
-    /** The version constraint used when creating a project from the unreleased v3 development line. */
-    protected const DEVELOPMENT_VERSION = '3.0.0-dev';
 
     protected const COMPOSER_MISSING = <<<'TEXT'
     Creating a Composer project requires Composer.
@@ -163,16 +157,11 @@ class NewProjectCommand extends Command
     /**
      * Build the Composer invocation that creates the project.
      *
-     * The project major is pinned to the executable's own major, so a HydeCLI 3.x binary
-     * creates a Hyde 3.x project and nothing else. Asking Composer for an unconstrained
-     * `hyde/hyde` would mean this executable creating a Hyde 4 project on the day Hyde 4
+     * The project major is pinned to the executable's own major, so a HydeCLI 2.x binary
+     * creates a Hyde 2.x project and nothing else. Asking Composer for an unconstrained
+     * `hyde/hyde` would mean this executable creating a Hyde 3 project on the day Hyde 3
      * becomes the latest stable release — a project it was never built to run, using a
      * framework whose commands and configuration it knows nothing about.
-     *
-     * Until v3 is tagged there is no published release in that range to create from, so
-     * the build and the test suite point the command at the v3 development line through
-     * `HYDE_PROJECT_SOURCE`. That variable is a development mechanism, is never set for a
-     * released executable, and is the only thing that can move this command off Packagist.
      *
      * @param  list<string>  $composer The command that runs Composer, which may be the
      *                                  bundled PHP runtime followed by the bundled PHAR.
@@ -180,20 +169,11 @@ class NewProjectCommand extends Command
      */
     protected function createProjectCommand(array $composer, string $name): array
     {
-        $source = static::developmentSource();
-
         // Composer takes the package, then the directory, then the version constraint.
-        $command = [...$composer, 'create-project', 'hyde/hyde', $name, $this->projectConstraint($source)];
+        $command = [...$composer, 'create-project', 'hyde/hyde', $name, $this->projectConstraint()];
 
         $command[] = '--prefer-dist';
         $command[] = $this->withAnsi() ? '--ansi' : '--no-ansi';
-
-        if ($source !== null) {
-            $command[] = '--repository='.json_encode(['type' => 'path', 'url' => $source, 'options' => ['symlink' => false]], JSON_UNESCAPED_SLASHES);
-            $command[] = '--stability=dev';
-
-            $this->line("  <fg=yellow>Creating the project from the HydePHP v3 development line at $source</>");
-        }
 
         return $command;
     }
@@ -204,21 +184,9 @@ class NewProjectCommand extends Command
      * Derived from the executable's own version rather than written out, so that the
      * relationship holds by construction when the CLI's major is bumped.
      */
-    protected function projectConstraint(?string $source): string
+    protected function projectConstraint(): string
     {
-        if ($source !== null) {
-            return static::DEVELOPMENT_VERSION;
-        }
-
         return sprintf('^%s.0', explode('.', Application::APP_VERSION)[0]);
-    }
-
-    /** The local checkout to create a project from while v3 is unreleased, if one was configured. */
-    protected static function developmentSource(): ?string
-    {
-        $source = getenv('HYDE_PROJECT_SOURCE');
-
-        return is_string($source) && $source !== '' ? $source : null;
     }
 
     /** Resolve the target path against the directory the CLI was invoked from. */

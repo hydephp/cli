@@ -22,6 +22,7 @@ $runtime = Get-Content $Config -Raw | ConvertFrom-Json
 $phpVersion = $runtime.php
 $composerVersion = $runtime.composer.version
 $composerChecksum = $runtime.composer.sha256
+$stylesheetVersion = $runtime.stylesheet.version
 
 # Windows PHP has never had pcntl or posix, and static-php-cli refuses to start a build
 # that asks for one. build/runtime.json records which extensions cannot exist here;
@@ -33,6 +34,7 @@ $extensions = (($runtime.extensions.PSObject.Properties.Name) | Where-Object { $
 Write-Host "==> HydeCLI native build"
 Write-Host "    PHP version: $phpVersion"
 Write-Host "    Composer:    $composerVersion"
+Write-Host "    Stylesheet:  hyde/hyde $stylesheetVersion"
 Write-Host "    Extensions:  $extensions"
 
 New-Item -ItemType Directory -Force -Path $Work | Out-Null
@@ -57,6 +59,14 @@ if ($composerActual -ne $composerChecksum) {
 }
 
 Write-Host "==> Composer $composerVersion verified"
+
+# The production stylesheet bundled for Portable projects. Pinned the same way
+# Composer is: an exact upstream file, hashed on every build, cached copy included.
+$stylesheetFile = Join-Path $Work "hyde-app-$stylesheetVersion.css"
+
+Write-Host "==> Fetching the Hyde $stylesheetVersion stylesheet"
+& php (Join-Path $Root 'bin\fetch-stylesheet.php') $stylesheetFile
+if ($LASTEXITCODE -ne 0) { throw 'Fetching the Hyde stylesheet failed' }
 
 $spc = Join-Path $Work 'spc.exe'
 
@@ -97,16 +107,8 @@ Write-Host '==> Installing production dependencies'
 composer install --no-interaction --no-progress --prefer-dist --no-dev --optimize-autoloader --working-dir="$Root"
 if ($LASTEXITCODE -ne 0) { throw 'composer install failed' }
 
-Write-Host '==> Re-mirroring the development packages'
-composer reinstall hyde/framework hyde/realtime-compiler --no-interaction --no-progress --working-dir="$Root"
-if ($LASTEXITCODE -ne 0) { throw 'composer reinstall failed' }
-
-Write-Host '==> Verifying the embedded dependency graph is v3'
-& php (Join-Path $Root 'bin\verify-v3-graph.php')
-if ($LASTEXITCODE -ne 0) { throw 'The embedded dependency graph is not HydePHP v3' }
-
 Write-Host '==> Building the executable'
-$arguments = @('-d', 'phar.readonly=0', (Join-Path $Root 'bin\build-phar.php'), "--micro=$micro", "--runtime=$php", "--composer=$composerPhar")
+$arguments = @('-d', 'phar.readonly=0', (Join-Path $Root 'bin\build-phar.php'), "--micro=$micro", "--runtime=$php", "--composer=$composerPhar", "--stylesheet=$stylesheetFile")
 
 if ($Build) { $arguments += "--build=$Build" }
 

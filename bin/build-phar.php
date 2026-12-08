@@ -19,7 +19,7 @@ declare(strict_types=1);
 | Usage:
 |   php -d phar.readonly=0 bin/build-phar.php \
 |       --micro=path/to/micro.sfx --runtime=path/to/php --composer=path/to/composer.phar \
-|       [--output=builds/hyde] [--build=sha]
+|       --stylesheet=path/to/app.css [--output=builds/hyde] [--build=sha]
 |
 */
 
@@ -65,7 +65,7 @@ function main(array $argv): int
 
     $options = parseOptions($argv);
 
-    foreach (['micro', 'runtime', 'composer'] as $required) {
+    foreach (['micro', 'runtime', 'composer', 'stylesheet'] as $required) {
         if (! isset($options[$required]) || ! is_file($options[$required])) {
             fwrite(STDERR, "Missing or unreadable --$required.\n");
 
@@ -81,13 +81,14 @@ function main(array $argv): int
     info('Micro SAPI', $options['micro'].' ('.filesize($options['micro']).' bytes)');
     info('PHP runtime', $options['runtime']);
     info('Composer', $options['composer']);
+    info('Stylesheet', $options['stylesheet']);
 
     guardAgainstDevelopmentDependencies();
-    guardAgainstAPublishedFramework();
+    guardFrameworkVersion();
 
     $version = embedRuntime($options['runtime'], $platform);
     $composer = embedComposer($options['composer'], $options['runtime']);
-    embedStylesheet();
+    embedStylesheet($options['stylesheet']);
 
     writeRuntimeManifest($version, $platform, $options['runtime'], $options['micro'], $composer);
 
@@ -109,29 +110,14 @@ function main(array $argv): int
     return verify($output, $options['micro']);
 }
 
-/** Copy the production Hyde stylesheet into the archive's runtime resources. */
-function embedStylesheet(): void
+/** Copy the verified production stylesheet into the archive's runtime resources. */
+function embedStylesheet(string $source): void
 {
-    $candidates = [
-        ROOT.'/../develop/packages/hyde/_media/app.css',
-        ROOT.'/../develop/_media/app.css',
-    ];
+    $target = ROOT.'/'.RuntimeManager::RUNTIME_DIRECTORY.'/'.RuntimeManager::STYLESHEET_FILE;
 
-    foreach ($candidates as $source) {
-        if (is_file($source)) {
-            $target = ROOT.'/'.RuntimeManager::RUNTIME_DIRECTORY.'/'.RuntimeManager::STYLESHEET_FILE;
-
-            if (! copy($source, $target)) {
-                fail("Unable to copy the production stylesheet from $source");
-            }
-
-            info('Stylesheet', $source);
-
-            return;
-        }
+    if (! copy($source, $target)) {
+        fail("Unable to copy the production stylesheet from $source");
     }
-
-    fail('Unable to find the production Hyde app.css stylesheet in the develop checkout.');
 }
 
 /**
@@ -152,22 +138,25 @@ function guardAgainstDevelopmentDependencies(): void
 }
 
 /**
- * Refuse to build an executable around a published Hyde package.
- *
- * v3 is unreleased and untagged, so a resolution that reaches Packagist gets the v2 line
- * while reporting the same `HydeKernel::VERSION` the development line does. Nothing about
- * the resulting executable would look wrong, which is exactly why this is checked here,
- * at the point the artifact is assembled, rather than left to the build script.
+ * This branch embeds released Hyde 2. A resolution that is not 2.x is the wrong line.
  */
-function guardAgainstAPublishedFramework(): void
+function guardFrameworkVersion(): void
 {
-    [$status, $output] = run([PHP_BINARY, ROOT.'/bin/verify-v3-graph.php'], captureErrors: true);
+    $autoload = ROOT.'/vendor/autoload.php';
 
-    if ($status !== 0) {
-        fail(trim($output));
+    if (! is_file($autoload)) {
+        fail('vendor/autoload.php is missing. Run `composer install --no-dev` before building.');
     }
 
-    info('Framework', 'HydePHP v3 (develop@master)');
+    require_once $autoload;
+
+    $version = \Hyde\Foundation\HydeKernel::VERSION;
+
+    if (! str_starts_with($version, '2.')) {
+        fail("The embedded Hyde framework is $version; this branch must embed 2.x.");
+    }
+
+    info('Framework', $version);
 }
 
 /** Copy the PHP CLI runtime into the source tree, ready to be packed into the archive. */

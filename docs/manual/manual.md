@@ -29,14 +29,15 @@ does not expose the bundled replacement, and never modifies or overwrites the so
 the media directory is configured as `assets`, the corresponding source and virtual stylesheet
 path is `assets/app.css`, and the served/generated URL is the configured media output path.
 
-HydePHP v0.12.0 - (HydePHP v3.0.0-dev)
-==============================================================
+HydePHP v2.0.0 - (HydePHP v2.0.3)
+=========================================================
 
 * [`build`](#build)
 * [`composer`](#composer)
 * [`info`](#info)
 * [`new`](#new)
 * [`php`](#php)
+* [`rebuild`](#rebuild)
 * [`self-update`](#self-update)
 * [`serve`](#serve)
 * [`validate`](#validate)
@@ -93,7 +94,7 @@ Build the static site
 
 ### Usage
 
-* `build [--vite] [--pretty-urls] [--no-api]`
+* `build [--vite] [--pretty-urls] [--no-api] [--run-dev] [--run-prod]`
 
 Build the static site
 
@@ -122,6 +123,26 @@ Should links in output use pretty URLs?
 #### `--no-api`
 
 Disable API calls, for example, Torchlight
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--run-dev`
+
+[Removed] Use --vite instead
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--run-prod`
+
+[Removed] Use --vite instead
 
 * Accept value: no
 * Is value required: no
@@ -631,16 +652,119 @@ The environment the command should run under
 * Is negatable: no
 * Default: `NULL`
 
+`rebuild`
+---------
+
+Run the static site builder for a single file
+
+### Usage
+
+* `rebuild <path>`
+
+Run the static site builder for a single file
+
+### Arguments
+
+#### `path`
+
+The relative file path (example: _posts/hello-world.md)
+
+* Is required: yes
+* Is array: no
+* Default: `NULL`
+
+### Options
+
+#### `--help|-h`
+
+Display help for the given command. When no command is given display help for the list command
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--silent`
+
+Do not output any message
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--quiet|-q`
+
+Only errors are displayed. All other output is suppressed
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--verbose|-v|-vv|-vvv`
+
+Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--version|-V`
+
+Display this application version
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--ansi|--no-ansi`
+
+Force (or disable --no-ansi) ANSI output
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: yes
+* Default: `NULL`
+
+#### `--no-interaction|-n`
+
+Do not ask any interactive question
+
+* Accept value: no
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `false`
+
+#### `--env`
+
+The environment the command should run under
+
+* Accept value: yes
+* Is value required: no
+* Is multiple: no
+* Is negatable: no
+* Default: `NULL`
+
 `self-update`
 -------------
 
-Update the Hyde executable to the latest version.
+Update the Hyde executable to the latest release of this major version.
 
 ### Usage
 
 * `self-update [--check]`
 
-Update the Hyde executable to the latest version.
+Update the Hyde executable to the latest release of this major version.
 
 ### Options
 

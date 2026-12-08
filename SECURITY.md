@@ -2,19 +2,18 @@
 
 ## Supported Versions
 
-These are the version ranges of HydePHP, and their support status. We follow [Semantic Versioning](https://semver.org), and you can read about our [Backwards Compatability](https://github.com/hydephp/policies/blob/master/backwards-compatability.md) promise here.
+These are the version ranges of the HydePHP CLI, and their support status. We follow [Semantic Versioning](https://semver.org), and you can read about our [Backwards Compatability](https://github.com/hydephp/policies/blob/master/backwards-compatability.md) promise here.
 
-| Version | Supported          | Classification       |
-|---------|--------------------|----------------------|
-| 1.x     | :white_check_mark: | General Availability |
-| < 0.64  | :x:                | Beta (legacy)        |
-| < 0.8   | :x:                | Alpha stage          |
+| Version | Supported          |
+|---------|--------------------|
+| 2.x     | :white_check_mark: |
+| 0.x     | :x:                |
 
 
 ## Reporting a Vulnerability
 
 If you discover a security vulnerability within this package, please send an e-mail to the creator, Emma De Silva, via emma@desilva.se.
-You can also report a vulnerability through GitHub on the [Security Advisory](https://github.com/hydephp/develop/security/advisories) page.
+You can also report a vulnerability through GitHub on the [Security Advisory](https://github.com/hydephp/cli/security/advisories) page.
 
 All security vulnerabilities will be promptly addressed.
 
@@ -22,7 +21,7 @@ All security vulnerabilities will be promptly addressed.
 
 The HydePHP CLI is distributed as a Phar archive, which is a PHP executable file format.
 Release executables are signed with an OpenSSL key, and the public key is available in the repository.
-The CLI automatically verifies the matching `.sig.bin` signature when self-updating using the direct download strategy.
+The CLI automatically verifies the matching `.sig.bin` signature when self-updating.
 Published executables also include GitHub build provenance attestations.
 
 ### Legacy PGP Key Information

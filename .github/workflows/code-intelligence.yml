@@ -29,22 +29,8 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-php-
 
-      # HydePHP v3 is unreleased and untagged, so `hyde/framework` and
-      # `hyde/realtime-compiler` resolve from a develop@master checkout through a
-      # Composer path repository. It is a build input, and has to be in place first.
-      - name: Check out the HydePHP v3 development line
-        shell: bash
-        run: bash bin/sync-develop.sh
-
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
-
-      # Composer caches `vendor` against the lock file, but a path repository's contents
-      # change whenever the develop checkout moves while the lock stays identical. A restored
-      # cache therefore serves a stale framework, silently. Re-mirroring is a local copy.
-      - name: Re-mirror the development packages
-        shell: bash
-        run: composer reinstall hyde/framework hyde/realtime-compiler --no-interaction --no-progress
 
       - name: Execute tests (Unit and Feature tests) via Pest
         run: vendor/bin/pest --coverage --coverage-html=coverage

@@ -16,6 +16,14 @@ use Tests\Support\TemporaryProject;
 |
 */
 
+passthru(PHP_BINARY.' '.escapeshellarg(dirname(__DIR__).'/bin/fetch-stylesheet.php'), $stylesheetStatus);
+
+if ($stylesheetStatus !== 0) {
+    fwrite(STDERR, "The pinned Hyde stylesheet could not be fetched.\n");
+
+    exit(1);
+}
+
 uses(Tests\TestCase::class)->in('Unit', 'Feature', 'Integration');
 uses(Tests\Support\BootsApplication::class)->in('Feature');
 
