@@ -67,9 +67,13 @@ Download the executable for your platform from the [latest release](https://gith
 
 ```bash
 # macOS, Apple Silicon
-curl -L https://github.com/hydephp/cli/releases/latest/download/hyde-macos-arm64 -o hyde
-chmod +x hyde && sudo mv hyde /usr/local/bin/hyde
+curl -fL https://github.com/hydephp/cli/releases/latest/download/hyde-macos-arm64 -o hyde.tmp \
+  && chmod +x hyde.tmp \
+  && sudo mv hyde.tmp /usr/local/bin/hyde
 ```
+
+`-f` makes curl exit non-zero on an HTTP error, and the move happens only after that download
+succeeds, so a failed request is not installed over an existing `hyde`.
 
 > On macOS, download with `curl` rather than through a browser. A browser marks the file as
 > quarantined, and Gatekeeper will refuse to run it until you clear that with
