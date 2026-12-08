@@ -1,12 +1,12 @@
 name: Runtime Acceptance
 
-# `stable` is deliberately absent: publish-release.yml owns that branch, and building five
-# artifacts means compiling PHP five times, so it happens once per pipeline.
+# Releases are cut from 2.x. `stable` stays off this list: it is no longer the
+# release branch, and building five artifacts means compiling PHP five times.
 on:
   push:
-    branches: [ "master", "v3", "release/**" ]
+    branches: [ "master", "2.x", "v3", "release/**" ]
   pull_request:
-    branches: [ "master", "v3", "release/**" ]
+    branches: [ "master", "2.x", "v3", "release/**" ]
 
 # Runtime CI. Nothing here may install PHP, Composer, or a vendor directory. The whole
 # point of these jobs is that the artifact works on a machine that has none of them.

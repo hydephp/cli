@@ -1,86 +1,23 @@
 # This workflow builds every native executable and publishes a new release.
-# It is triggered by pushes to the protected stable branch used for releases.
-# This process is triggered via the GitHub UI using the create-release.yml action.
+# It runs when a release pull request is merged into 2.x (the commit message
+# is "HydeCLI v…") and when a maintainer dispatches it. Dispatch is how 2.0.0
+# is published: that version is already in the branch, so it is not bumped.
+# 2.x is not merged back into master. Master stays the unreleased v3 line.
 
 name: Publish a new release
 
 on:
+  workflow_dispatch:
   push:
-    branches: [ "stable" ]
+    branches: [ "2.x" ]
 
 permissions:
   contents: write
 
 jobs:
 
-  sync:
-    runs-on: ubuntu-latest
-    name: Merge stable branch into master
-
-    permissions:
-      contents: write
-      pull-requests: write
-
-    env:
-      GH_TOKEN: ${{ github.token }}
-
-    steps:
-      - name: Create or reuse stable-to-master pull request
-        run: |
-          set -euo pipefail
-
-          find_sync_pr() {
-            gh pr list \
-              --repo "$GITHUB_REPOSITORY" \
-              --base master \
-              --head stable \
-              --state open \
-              --limit 1 \
-              --json number \
-              --jq '.[0].number // empty'
-          }
-
-          pr_number="$(find_sync_pr)"
-
-          if [[ -z "$pr_number" ]]; then
-            ahead_count="$(gh api \
-              "repos/$GITHUB_REPOSITORY/compare/master...stable" \
-              --jq '.ahead_by')"
-
-            if [[ ! "$ahead_count" =~ ^[0-9]+$ ]]; then
-              echo "Failed to compare the stable and master branches." >&2
-              exit 1
-            fi
-
-            if [[ "$ahead_count" == "0" ]]; then
-              echo "The stable branch is already fully synced to master."
-              exit 0
-            fi
-
-            if ! gh pr create \
-              --repo "$GITHUB_REPOSITORY" \
-              --base master \
-              --head stable \
-              --title "Merge stable branch into master" \
-              --body "Automatically sync the stable release branch back into master after publishing a release."; then
-              echo "Pull request creation failed; checking whether another run created it." >&2
-            fi
-
-            pr_number="$(find_sync_pr)"
-          fi
-
-          if [[ -z "$pr_number" ]]; then
-            echo "Failed to find the stable-to-master pull request." >&2
-            exit 1
-          fi
-
-          echo "Enabling auto-merge for pull request #$pr_number."
-          gh pr merge "$pr_number" \
-            --repo "$GITHUB_REPOSITORY" \
-            --merge \
-            --auto
-
   build:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'HydeCLI v')
     uses: ./.github/workflows/build-native-all.yml
 
   sign:
@@ -96,8 +33,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
-        with:
-          ref: stable
 
       - uses: actions/download-artifact@v4
         with:
@@ -157,8 +92,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
-        with:
-          ref: stable
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -176,6 +109,24 @@ jobs:
         run: |
           echo "Version: v${{ env.VERSION }}"
 
+      # A 2.x patch published after 3.x exists must not become GitHub's Latest.
+      - name: Decide whether this release is the latest
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          major="${VERSION%%.*}"
+          highest="$(gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=100" \
+            --jq '[.[] | select(.draft == false and .prerelease == false) | .tag_name | sub("^v"; "") | split(".")[0] | tonumber] | max // 0')"
+
+          if [ "$major" -ge "$highest" ]; then
+            echo "make_latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "make_latest=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create a release
         uses: ncipollo/release-action@bcfe5470707e8832e12347755757cec0eb3c22af
         with:
@@ -184,4 +135,5 @@ jobs:
           commit: ${{ github.sha }}
           updateOnlyUnreleased: true
           generateReleaseNotes: true
+          makeLatest: ${{ steps.latest.outputs.make_latest }}
           artifacts: artifacts/*

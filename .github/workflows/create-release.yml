@@ -1,6 +1,9 @@
 # This workflow allows for the creation of a new release through the GitHub UI.
-# This is done by creating a pull request to the protected stable release branch.
+# This is done by creating a pull request to the long-lived 2.x branch.
 # From there, the publish-release.yml workflow will take over and publish the release.
+#
+# 2.0.0 is already the version on that branch. Publish it with publish-release.yml
+# (workflow dispatch) rather than by bumping. Later releases start here.
 
 name: Create a new release PR
 
@@ -33,23 +36,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: stable
+          ref: 2.x
 
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
 
-      - name: Capture stable CLI version
+      - name: Capture the 2.x CLI version
         id: stable-version
         run: |
           version="$(php ./bin/get-release-version.php)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Stable CLI version: v$version"
-
-      - name: Pull latest changes from master
-        run: |
-          git fetch origin master:master
-          git reset --hard master
+          echo "2.x CLI version: v$version"
 
       - name: Bump application version
         id: build-version
@@ -66,6 +64,7 @@ jobs:
           commit-message: "HydeCLI v${{ steps.build-version.outputs.version }}"
           title: "HydeCLI v${{ steps.build-version.outputs.version }}"
           branch: "release/v${{ steps.build-version.outputs.version }}"
+          base: "2.x"
           delete-branch: true
           # The executables are no longer committed: there is one per platform now, and
           # they are built, signed and attested by publish-release.yml on merge.
