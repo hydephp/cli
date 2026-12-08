@@ -2,6 +2,7 @@
 
 use Illuminate\Process\Factory;
 use App\Commands\SelfUpdateCommand;
+use Tests\Support\TemporaryProject;
 use Illuminate\Container\Container;
 use Illuminate\Support\Facades\Process;
 use App\Commands\Internal\Support\GitHubReleaseData;
@@ -410,6 +411,33 @@ test('Windows Composer update process', function () {
     Process::assertRan(sprintf('powershell -Command "%s"', sprintf("Start-Process -Verb RunAs powershell -ArgumentList '-Command %s'", escapeshellarg('composer global require hyde/cli'))));
 });
 
+it('runs the version check when the install path contains a space', function () {
+    $directory = TemporaryProject::directory('My Site');
+    $executable = $directory.'/hyde';
+
+    file_put_contents($executable, "#!/bin/sh\nexit 0\n");
+    chmod($executable, 0755);
+
+    $command = new InspectableSelfUpdateCommand();
+    $command->setProperty('applicationPath', $executable);
+
+    $command->printNewApplicationVersion();
+})->throwsNoExceptions()->skipOnWindows();
+
+it('fails the update when the replaced executable does not start', function () {
+    $directory = TemporaryProject::directory('update');
+    $executable = $directory.'/hyde';
+
+    file_put_contents($executable, "#!/bin/sh\nexit 9\n");
+    chmod($executable, 0755);
+
+    $command = new InspectableSelfUpdateCommand();
+    $command->setProperty('applicationPath', $executable);
+
+    expect(fn () => $command->printNewApplicationVersion())
+        ->toThrow(RuntimeException::class, 'exited with status 9');
+})->skipOnWindows();
+
 test('failing Windows Composer update process', function () {
     $command = sprintf('powershell -Command "%s"', sprintf("Start-Process -Verb RunAs powershell -ArgumentList '-Command %s'", escapeshellarg('composer global require hyde/cli')));
 
@@ -452,6 +480,7 @@ test('failing Windows Composer update process', function () {
  * @method void updateViaComposer()
  * @method array runComposerProcess()
  * @method int runComposerWindowsProcess()
+ * @method void printNewApplicationVersion()
  * @method void debug(string $message)
  * @method void printNewlineIfVerbose()
  * @method void handleException(Throwable $exception)
