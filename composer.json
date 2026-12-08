@@ -53,14 +53,11 @@
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
-    "bin": [
-        "builds/hyde"
-    ],
     "require-dev": {
         "mockery/mockery": "^1.6",
         "pestphp/pest": "^3.0"
     },
     "suggest": {
-        "ext-curl": "Required for using the self-update feature when not installing through Composer."
+        "ext-curl": "Required for the self-update command to download a release."
     }
 }
