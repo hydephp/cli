@@ -142,7 +142,7 @@ class ProjectDispatcher
 
             Expected to find: {$project->autoloadPath()}
 
-            Run `composer install` in {$project->root} and try again.
+            Run `hyde composer install` in {$project->root} and try again.
 
             Hyde will not build a Composer project using the framework bundled in the
             CLI, as that would use a different version of Hyde than your project
@@ -156,7 +156,7 @@ class ProjectDispatcher
 
             Expected to find: {$project->entryPoint()}
 
-            Restore the file from the hyde/hyde skeleton, or run `composer install`
+            Restore the file from the hyde/hyde skeleton, or run `hyde composer install`
             in {$project->root} to have Composer put it back.
             TEXT);
         }
@@ -169,7 +169,7 @@ class ProjectDispatcher
 
             Hyde runs a Composer project through its own entry point, which has to be the
             PHP file the hyde/hyde skeleton provides. If you copied the Hyde executable
-            into the project, remove it and run `composer install` to restore the file.
+            into the project, remove it and run `hyde composer install` to restore the file.
             TEXT);
         }
     }

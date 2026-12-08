@@ -207,7 +207,7 @@ it('fails loudly for a Hyde composer project with no dependencies installed', fu
     expect($result['status'])->not->toBe(0)
         ->and($result['output'])
         ->toContain('dependencies are not installed')
-        ->toContain('composer install')
+        ->toContain('hyde composer install')
         ->and($path.'/_site')->not->toBeDirectory();
 });
 
