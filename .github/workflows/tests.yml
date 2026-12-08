@@ -2,9 +2,9 @@ name: Test Suite
 
 on:
   push:
-    branches: [ "master", "2.x", "v3", "develop", "stable", "release/**" ]
+    branches: [ "master", "2.x", "v3", "develop", "release/**" ]
   pull_request:
-    branches: [ "master", "2.x", "v3", "develop", "stable", "release/**" ]
+    branches: [ "master", "2.x", "v3", "develop", "release/**" ]
 
 permissions:
   statuses: write
