@@ -17,7 +17,10 @@ permissions:
 jobs:
 
   build:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'HydeCLI v')
+    # Dispatching this workflow from a branch other than 2.x would otherwise build
+    # and publish that branch's line (master's unreleased v3) through this pipeline.
+    # Every other job depends on this one through `needs`, so the guard lives here.
+    if: github.ref == 'refs/heads/2.x' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, 'HydeCLI v'))
     uses: ./.github/workflows/build-native-all.yml
 
   sign:
