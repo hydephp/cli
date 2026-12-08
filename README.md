@@ -74,6 +74,12 @@ curl -L https://github.com/hydephp/cli/releases/latest/download/hyde-macos-arm64
 chmod +x hyde && sudo mv hyde /usr/local/bin/hyde
 ```
 
+```bash
+# Linux, x86_64
+curl -L https://github.com/hydephp/cli/releases/latest/download/hyde-linux-x86_64 -o hyde
+chmod +x hyde && sudo mv hyde /usr/local/bin/hyde
+```
+
 > On macOS, download with `curl` rather than through a browser. A browser marks the file as
 > quarantined, and Gatekeeper will refuse to run it until you clear that with
 > `xattr -d com.apple.quarantine hyde`.
@@ -109,8 +115,8 @@ does not install it.
 
 `hyde self-update` on a 0.10.x install looks for release assets named `hyde` and
 `signature.bin`. Current releases do not publish those names, so that command cannot
-move a 0.x install onto 2.x. Download the executable again with the command above and
-replace the binary.
+move a 0.x install onto 2.x. Download the executable again with one of the commands
+under [Direct download](#direct-download) above and replace the binary.
 
 ## Usage
 
