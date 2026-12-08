@@ -96,11 +96,12 @@ Every asset is published with an OpenSSL signature (`<asset>.sig.bin`), which is
 
 ```bash
 docker pull ghcr.io/hydephp/cli:latest
-docker run --rm -it -v "$(pwd):/site" ghcr.io/hydephp/cli:latest build
+docker run --rm -it -v "$(pwd):/site" --user "$(id -u):$(id -g)" ghcr.io/hydephp/cli:latest build
 ```
 
-The image is a bare Alpine with the Linux executable in it: it needs no PHP layer, because
-the executable brings its own.
+The image is a bare Alpine with the Linux executable in it, published for x86_64 and arm64.
+It needs no PHP layer, because the executable brings its own. The process runs as uid 1000.
+`--user` matches your account, so the files written into the mounted directory belong to you.
 
 Images are tagged `2`, `2.y` and `2.y.z`. `latest` is only the highest major.
 
