@@ -276,5 +276,6 @@ it('pins the created project to the major this executable supports', function ()
         ->and($argv)->toContain("^$major.0")
         // Nothing may reach Packagist unconstrained, whatever the current major is.
         ->and($argv)->not->toContain('*')
-        ->and($argv)->not->toContain('dev-master');
+        ->and($argv)->not->toContain('dev-master')
+        ->and($argv)->toContain('--no-interaction');
 })->skipOnWindows();
