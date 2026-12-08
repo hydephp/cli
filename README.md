@@ -42,9 +42,9 @@ tell you what it decided:
 ```
 $ hyde info
 
-Hyde CLI:     3.0.0
+Hyde CLI:     2.0.0
 Project type: Portable
-Framework:    3.0.0-dev (embedded)
+Framework:    2.0.3 (embedded)
 PHP:          8.4.24 (bundled)
 Root:         /Users/emma/Sites/foo
 ```
@@ -53,9 +53,12 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the full model.
 
 ## Installation
 
+Install the executable by direct download or with Docker. The `hyde/cli` package stays on
+Packagist so the project can be found there; requiring it does not install a binary.
+
 ### Direct download
 
-Download the executable for your platform from the [latest release](https://github.com/hydephp/cli/releases/latest):
+Download the executable for your platform from the [latest release](https://github.com/hydephp/cli/releases/latest). When a newer major than 2 exists, that page is the newer major: take the newest 2.x release from the [releases list](https://github.com/hydephp/cli/releases) instead.
 
 | Platform | Asset |
 | --- | --- |
@@ -75,16 +78,8 @@ chmod +x hyde && sudo mv hyde /usr/local/bin/hyde
 > quarantined, and Gatekeeper will refuse to run it until you clear that with
 > `xattr -d com.apple.quarantine hyde`.
 
-Every asset is published with a detached GPG signature (`<asset>.sig`) and an OpenSSL
-signature (`<asset>.sig.bin`), which is the one `hyde self-update` verifies.
-
-### Using Composer <a href="https://packagist.org/packages/hyde/cli"><img alt="Total Installs on Packagist" src="https://img.shields.io/packagist/dt/hyde/cli?label=installs" align="right"></a>
-
-```bash
-composer global require hyde/cli
-```
-
-Make sure to place the Composer system-wide vendor bin directory in your `$PATH` so the `hyde` executable can be located by your system. This directory is typically located at `$HOME/.composer/vendor/bin`.
+Every asset is published with an OpenSSL signature (`<asset>.sig.bin`), which is what
+`hyde self-update` verifies.
 
 ### Docker
 
@@ -95,6 +90,27 @@ docker run --rm -it -v "$(pwd):/site" ghcr.io/hydephp/cli:latest build
 
 The image is a bare Alpine with the Linux executable in it: it needs no PHP layer, because
 the executable brings its own.
+
+Images are tagged `2`, `2.y` and `2.y.z`. `latest` is only the highest major.
+
+## Versions
+
+The CLI's major version is the Hyde major it embeds. CLI 2.x embeds Hyde 2. There is no
+CLI 1.x. `master` is the unreleased CLI 3 line and is not what this branch releases.
+
+CLI 2.x bundles PHP 8.4, and that minor does not change for the life of the major. Patch
+releases of PHP 8.4 are still picked up.
+
+A Composer project of any Hyde version runs on that bundled PHP. `hyde self-update` only
+installs another 2.x release. When a newer major exists it says where to install it, and
+does not install it.
+
+## Upgrading from 0.x
+
+`hyde self-update` on a 0.10.x install looks for release assets named `hyde` and
+`signature.bin`. Current releases do not publish those names, so that command cannot
+move a 0.x install onto 2.x. Download the executable again with the command above and
+replace the binary.
 
 ## Usage
 
@@ -149,7 +165,7 @@ is what gets you a newer one.
 
 ### Changelog
 
-Please see [CHANGELOG](https://github.com/hydephp/cli/blob/master/CHANGELOG.md) for more information on what has changed recently.
+Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
 
 ### Contributing
 

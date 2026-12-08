@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<symfony name="HydePHP" version="v0.12.0 &lt;fg=gray&gt;-&lt;/&gt; &lt;fg=gray&gt;(HydePHP v3.0.0-dev)&lt;/&gt;">
+<symfony name="HydePHP" version="v2.0.0 &lt;fg=gray&gt;-&lt;/&gt; &lt;fg=gray&gt;(HydePHP v2.0.3)&lt;/&gt;">
   <commands>
     <command id="_complete" name="_complete" hidden="1">
       <usages>
@@ -61,7 +61,7 @@
     </command>
     <command id="build" name="build" hidden="0">
       <usages>
-        <usage>build [--vite] [--pretty-urls] [--no-api]</usage>
+        <usage>build [--vite] [--pretty-urls] [--no-api] [--run-dev] [--run-prod]</usage>
       </usages>
       <description>Build the static site</description>
       <help>Build the static site</help>
@@ -75,6 +75,12 @@
         </option>
         <option name="--no-api" shortcut="" accept_value="0" is_value_required="0" is_multiple="0">
           <description>Disable API calls, for example, Torchlight</description>
+        </option>
+        <option name="--run-dev" shortcut="" accept_value="0" is_value_required="0" is_multiple="0">
+          <description>[Removed] Use --vite instead</description>
+        </option>
+        <option name="--run-prod" shortcut="" accept_value="0" is_value_required="0" is_multiple="0">
+          <description>[Removed] Use --vite instead</description>
         </option>
         <option name="--help" shortcut="-h" accept_value="0" is_value_required="0" is_multiple="0">
           <description>Display help for the given command. When no command is given display help for the &lt;info&gt;list&lt;/info&gt; command</description>
@@ -136,7 +142,7 @@
 
  Add this to the end of your shell configuration file (e.g. &lt;info&gt;"~/.zshrc"&lt;/&gt;):
 
-     &lt;info&gt;eval "$(/Users/emma/Temp/hyde-v3-workspace/cli/hyde completion zsh)"&lt;/&gt;</help>
+     &lt;info&gt;eval "$(/Users/emma/Dev/cli/hyde completion zsh)"&lt;/&gt;</help>
       <arguments>
         <argument name="shell" is_required="0" is_array="0">
           <description>The shell type (e.g. "bash"), the value of the "$SHELL" env var will be used if this is not given</description>
@@ -519,12 +525,55 @@
         </option>
       </options>
     </command>
+    <command id="rebuild" name="rebuild" hidden="0">
+      <usages>
+        <usage>rebuild &lt;path&gt;</usage>
+      </usages>
+      <description>Run the static site builder for a single file</description>
+      <help>Run the static site builder for a single file</help>
+      <arguments>
+        <argument name="path" is_required="1" is_array="0">
+          <description>The relative file path (example: _posts/hello-world.md)</description>
+          <defaults/>
+        </argument>
+      </arguments>
+      <options>
+        <option name="--help" shortcut="-h" accept_value="0" is_value_required="0" is_multiple="0">
+          <description>Display help for the given command. When no command is given display help for the &lt;info&gt;list&lt;/info&gt; command</description>
+        </option>
+        <option name="--silent" shortcut="" accept_value="0" is_value_required="0" is_multiple="0">
+          <description>Do not output any message</description>
+        </option>
+        <option name="--quiet" shortcut="-q" accept_value="0" is_value_required="0" is_multiple="0">
+          <description>Only errors are displayed. All other output is suppressed</description>
+        </option>
+        <option name="--verbose" shortcut="-v" shortcuts="-v|-vv|-vvv" accept_value="0" is_value_required="0" is_multiple="0">
+          <description>Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug</description>
+        </option>
+        <option name="--version" shortcut="-V" accept_value="0" is_value_required="0" is_multiple="0">
+          <description>Display this application version</description>
+        </option>
+        <option name="--ansi" shortcut="" accept_value="0" is_value_required="0" is_multiple="0">
+          <description>Force (or disable --no-ansi) ANSI output</description>
+        </option>
+        <option name="--no-ansi" shortcut="" accept_value="0" is_value_required="0" is_multiple="0">
+          <description>Negate the "--ansi" option</description>
+        </option>
+        <option name="--no-interaction" shortcut="-n" accept_value="0" is_value_required="0" is_multiple="0">
+          <description>Do not ask any interactive question</description>
+        </option>
+        <option name="--env" shortcut="" accept_value="1" is_value_required="0" is_multiple="0">
+          <description>The environment the command should run under</description>
+          <defaults/>
+        </option>
+      </options>
+    </command>
     <command id="self-update" name="self-update" hidden="0">
       <usages>
         <usage>self-update [--check]</usage>
       </usages>
-      <description>Update the Hyde executable to the latest version.</description>
-      <help>Update the Hyde executable to the latest version.</help>
+      <description>Update the Hyde executable to the latest release of this major version.</description>
+      <help>Update the Hyde executable to the latest release of this major version.</help>
       <arguments/>
       <options>
         <option name="--check" shortcut="" accept_value="0" is_value_required="0" is_multiple="0">
@@ -1333,6 +1382,7 @@
       <command>list</command>
       <command>new</command>
       <command>php</command>
+      <command>rebuild</command>
       <command>self-update</command>
       <command>serve</command>
       <command>validate</command>

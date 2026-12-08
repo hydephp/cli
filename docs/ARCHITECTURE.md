@@ -111,7 +111,7 @@ inside a Composer project. They come in two kinds, and the difference is what an
 | --- | --- |
 | `new` | It creates a project that does not exist yet. |
 | `info` | It reports on the environment, including which project it found. |
-| `self-update` | It updates the executable itself. |
+| `self-update` | It updates the executable itself, and only within its own major. |
 
 When one of these runs inside somebody else's Composer project, the embedded application is
 pointed at a scratch directory rather than at the project root, so it can never read that
@@ -189,8 +189,11 @@ hyde  =  micro.sfx  ++  hyde.phar
 `bin/build-native.sh` (POSIX) and `bin/build-native.ps1` (Windows) drive static-php-cli;
 `bin/build-phar.php` assembles the archive and concatenates it onto the micro binary.
 
-The production Hyde stylesheet is copied from the v3 develop checkout into `runtime/app.css`
-while the archive is assembled. In Portable mode the embedded application exposes that file
+The production Hyde stylesheet is the file a Hyde v2 project ships as `_media/app.css`.
+`build/runtime.json` pins the exact `hyde/hyde` release and the SHA-256 that file must
+hash to. Both build scripts download it and verify the checksum, the same way they do
+Composer, and `bin/build-phar.php` copies the verified file into `runtime/app.css`.
+In Portable mode the embedded application exposes that file
 through a read-only media overlay only when the project has no `app.css` in its configured media
 directory. The virtual source path is derived from that configured directory, not from a
 `_media/app.css` suffix test. The framework therefore continues to use its normal local
@@ -374,69 +377,32 @@ the trade against the single-file guarantee is treated as settled.
 
 ### Where the framework comes from
 
-HydePHP v3 is unreleased. It lives on the `master` branch of the
-[`hydephp/develop`](https://github.com/hydephp/develop) monorepo, and Packagist has no 3.x
-of any Hyde package. `HydeKernel::VERSION` reads `3.0.0-dev`, having been unbumped at
-`2.0.3` for most of v3's development — during which it distinguished the two lines not at
-all.
+This branch embeds the released Hyde 2 line. `composer.json` requires
+`hyde/framework: ^2.0` and `hyde/realtime-compiler: ^4.0` from Packagist, and
+`bin/build-phar.php` refuses to assemble an archive unless `HydeKernel::VERSION`
+starts with `2.`.
 
-**A version constant states what code claims to be, not what it is.** It is checked, but
-only alongside checks that cannot be satisfied by editing a string: where the package came
-from, and whether the code carries v3's removals and additions.
+`master` is a different line. It builds against the unreleased Hyde 3 monorepo through
+a path repository, and its releases will be CLI 3.x. Nothing on this branch reads that
+checkout. There is no version-switching in the code: a 2.x build is a v2 build.
 
-The CLI therefore resolves `hyde/framework` and `hyde/realtime-compiler` from a local
-checkout of the monorepo, through Composer path repositories — the same mechanism the
-monorepo itself uses for its own packages:
+The CLI's major is the Hyde major it embeds, so this line is CLI 2.x and it stays on
+PHP 8.4 for the life of the major. A Composer project still runs whatever Hyde version
+it declares, on that same bundled PHP.
 
-```json
-"repositories": [
-    { "type": "path", "url": "../develop/packages/*", "options": { "symlink": false } }
-]
-```
-
-`symlink: false` matters: the vendor directory is copied whole into the archive, so the
-packages have to be real files rather than links into a checkout the executable will not
-have.
-
-This makes a sibling `develop@master` checkout a **build input**. `bin/sync-develop.sh`
-clones or validates it, and refuses a checkout on `2.x`, which is the released v2 line.
-
-Because a resolution that quietly reaches Packagist would produce an executable that
-looks entirely correct — right version string, right command names for the most part —
-the result is verified rather than assumed. [`bin/verify-v3-graph.php`](../bin/verify-v3-graph.php)
-asserts that both packages came from a `path` dist at `dev-master`, that the framework
-reports a 3.x version, that it carries v3's removals (`RebuildPageCommand`, `CodeblockFilepathProcessor`, the sitemap and
-RSS post-build tasks) and its additions (Blade Blocks, the code block and terminal view
-models). It runs from `bin/build-phar.php` as the executable is assembled, so a v2
-fallback fails the build instead of shipping.
-
-When v3 is tagged, the path repositories and the pinned `dev-master` constraints are
-replaced by an ordinary `^3.0`, and `verify-v3-graph.php` and `sync-develop.sh` go away
-with them.
-
-#### `hyde new --composer` before the release
+#### `hyde new --composer`
 
 The command asks Composer for `hyde/hyde` at the executable's **own major**, derived from
 `Application::APP_VERSION` rather than written out:
 
 ```
-HydeCLI 3.x  ->  composer create-project hyde/hyde <name> ^3.0
-HydeCLI 4.x  ->  composer create-project hyde/hyde <name> ^4.0
+HydeCLI 2.x  ->  composer create-project hyde/hyde <name> ^2.0
 ```
 
 An unconstrained `create-project` would resolve to whatever is currently the latest
-stable Hyde, which means a HydeCLI 3.x binary creating a Hyde 4 project on the day Hyde 4
-is released — a project it cannot run, against a framework whose commands and
-configuration it knows nothing about. Pinning the major keeps the executable and the
-projects it creates in the same generation by construction.
-
-Until v3 is tagged there is no published release in `^3.0` to create from, so the command
-is pointed at a local v3 source through the `HYDE_PROJECT_SOURCE` environment variable,
-which replaces the constraint and adds a path repository to the `create-project` call.
-The variable is a development mechanism, is never set for a released executable, and is
-the only thing that can move the command off Packagist.
-`tests/Fixtures/project-template` is the source the suite uses; its manifest is generated,
-and the tests that need it generate it or fail loudly rather than skipping.
+stable Hyde, which means a HydeCLI 2.x binary creating a Hyde 3 project on the day Hyde 3
+is released. Pinning the major keeps the executable and the projects it creates in the
+same generation.
 
 ### Runtime version and extensions
 
@@ -481,10 +447,15 @@ hyde-macos-arm64
 hyde-windows-x86_64.exe
 ```
 
-Each is published with a detached GPG signature (`<asset>.sig`) and an OpenSSL signature
-(`<asset>.sig.bin`). `hyde self-update` resolves the asset for the running platform
-through [`App\Launcher\Platform`](../app/Launcher/Platform.php) and verifies the OpenSSL
-signature, since OpenSSL is bundled with the executable while GPG may not be installed.
+Each is published with an OpenSSL signature (`<asset>.sig.bin`). `hyde self-update`
+resolves the asset for the running platform through
+[`App\Launcher\Platform`](../app/Launcher/Platform.php) and verifies that signature.
+It lists the repository's releases and installs the highest stable tag with the same
+major as `APP_VERSION`. A newer major is named, with the URL to install it by hand,
+and is not installed. A release becomes GitHub's Latest only when its major is the
+highest one published, so a 2.x patch that ships after 3.x exists does not take that
+place. The 0.x series looked for assets named `hyde` and `signature.bin`; those names
+are not published, and that series does not update onto this one.
 
 ## Testing
 

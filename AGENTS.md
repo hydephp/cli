@@ -49,7 +49,6 @@ These are not preferences. A change that breaks one of them is a bug, whatever i
 ## Testing
 
 ```bash
-bin/sync-develop.sh                          # step zero: the v3 monorepo is a build input
 composer install
 vendor/bin/pest --testsuite=Unit,Feature     # no artifact needed
 
@@ -60,17 +59,13 @@ vendor/bin/pest                              # adds the Integration suite
 composer install --working-dir=tests/Fixtures/composer-project
 ```
 
-HydePHP v3 is unreleased and untagged. `hyde/framework` and `hyde/realtime-compiler` are
-resolved from a sibling `develop@master` checkout through Composer path repositories.
+This branch embeds released Hyde 2. `hyde/framework` and `hyde/realtime-compiler` come
+from Packagist (`^2.0` and `^4.0`). `bin/build-phar.php` fails the build unless the
+embedded framework version starts with `2.`. Behaviour that distinguishes the embedded
+line lives in `tests/Feature/EmbeddedFrameworkIsV2Test.php`.
 
-`HydeKernel::VERSION` reads `3.0.0-dev`, but it read `2.0.3` on both lines for most of v3's
-development, and a constant is a claim rather than evidence either way — so **no test may
-rest on a version string alone to establish which framework is embedded**. Use behaviour
-that differs; `tests/Feature/EmbeddedFrameworkIsV3Test.php` is where those live.
-`bin/verify-v3-graph.php` fails the build if the graph is not v3.
-
-Updating the `develop` checkout does not refresh `vendor/`: path packages are mirrored, and
-Composer sees no version change. Run `composer reinstall hyde/framework hyde/realtime-compiler`.
+The production stylesheet is pinned in `build/runtime.json` and fetched by
+`bin/fetch-stylesheet.php`. The test suite fetches it the same way before it runs.
 
 Fixture projects must be created **outside** the repository. This repository is itself a
 Hyde Composer project, so a fixture placed inside it with no portable marker of its own is
