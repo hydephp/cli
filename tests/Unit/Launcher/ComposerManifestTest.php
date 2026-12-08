@@ -97,3 +97,11 @@ it('reports no version when the lock file is corrupt', function () {
 
     expect(ComposerManifest::lockedVersion($path.'/composer.lock'))->toBeNull();
 });
+
+it('reports no version when the package list is not a list', function () {
+    $path = TemporaryProject::directory();
+
+    TemporaryProject::write($path, ['composer.lock' => '{"packages": "invalid"}']);
+
+    expect(ComposerManifest::lockedVersion($path.'/composer.lock'))->toBeNull();
+});
