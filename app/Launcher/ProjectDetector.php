@@ -27,7 +27,7 @@ final class ProjectDetector
      *
      * @var list<string>
      */
-    private const PORTABLE_MARKERS = ['_pages', '_posts', '_docs', '_media', 'hyde.yml', 'hyde.yaml'];
+    private const PORTABLE_MARKERS = ['_pages', '_posts', '_docs', '_media', '_static', 'hyde.yml', 'hyde.yaml'];
 
     /** A hard stop for the upwards search, so a pathological path can never spin. */
     private const MAX_DEPTH = 64;
