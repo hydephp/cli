@@ -9,6 +9,7 @@ namespace App\Commands;
 use Throwable;
 use App\Application;
 use App\Launcher\Platform;
+use App\Launcher\Subprocess;
 use App\Support\SignatureVerifier;
 use RuntimeException;
 use Illuminate\Support\Str;
@@ -31,7 +32,6 @@ use function implode;
 use function sprintf;
 use function tempnam;
 use function in_array;
-use function passthru;
 use function array_map;
 use function is_writable;
 use function json_decode;
@@ -129,9 +129,11 @@ class SelfUpdateCommand extends Command
 
             $this->printNewlineIfVerbose();
 
-            $this->info('The application has been updated successfully.');
-
+            // The replacement has already happened. Success is reported only once the
+            // installed file actually starts, so a broken check cannot exit 0.
             $this->printNewApplicationVersion();
+
+            $this->info('The application has been updated successfully.');
 
             // Now we can exit the application, we do this manually to avoid issues when Laravel tries to clean up the application
             $this->exit(0);
@@ -434,10 +436,32 @@ class SelfUpdateCommand extends Command
         return $exitCode;
     }
 
+    /**
+     * Run the installed executable and require it to start.
+     *
+     * The path is an argument, not a shell string: an install location with a space
+     * or a shell metacharacter has to reach the program intact. The command used to
+     * interpolate the path into `passthru()` and ignore the status, after success had
+     * already been announced.
+     *
+     * @throws RuntimeException If the installed file cannot be started or exits non-zero.
+     */
     protected function printNewApplicationVersion(): void
     {
-        // Verify the application version (// Fixme: This sometimes shows the old version when using direct install {@see https://github.com/hydephp/cli/issues/97})
-        passthru("$this->applicationPath --version --ansi");
+        // The kernel can still hand back the previous inode for a moment after a
+        // direct replacement, so this check can print the old version. {@see https://github.com/hydephp/cli/issues/97}
+        $status = Subprocess::run(
+            [$this->applicationPath, '--version', '--ansi'],
+            failure: "Unable to start the updated executable at {$this->applicationPath}."
+        );
+
+        if ($status !== 0) {
+            throw new RuntimeException(<<<TEXT
+            The executable at {$this->applicationPath} was replaced, but it exited with status {$status} when asked for its version.
+
+            Run it directly to see why.
+            TEXT);
+        }
     }
 
     protected function debug(string $message): void
