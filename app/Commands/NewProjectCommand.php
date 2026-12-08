@@ -188,6 +188,12 @@ class NewProjectCommand extends Command
         $command[] = '--prefer-dist';
         $command[] = $this->withAnsi() ? '--ansi' : '--no-ansi';
 
+        // Composer's own prompts (plugin trust, in particular) are a separate process.
+        // A non-interactive Hyde run has to stay non-interactive there too.
+        if (! $this->input->isInteractive()) {
+            $command[] = '--no-interaction';
+        }
+
         if ($source !== null) {
             $command[] = '--repository='.json_encode(['type' => 'path', 'url' => $source, 'options' => ['symlink' => false]], JSON_UNESCAPED_SLASHES);
             $command[] = '--stability=dev';
