@@ -8,7 +8,6 @@ use Phar;
 use Hyde\Hyde;
 use App\Launcher\Project;
 use App\Launcher\RuntimeManager;
-use App\Support\BundledStylesheet;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Hyde\RealtimeCompiler\Console\Commands\ServeCommand as BaseServeCommand;
@@ -68,7 +67,10 @@ class ServeCommand extends BaseServeCommand
         ]);
 
         if ($this->laravel->make(Project::class)->isPortable()) {
-            $environment['HYDE_BUNDLED_STYLESHEET'] = BundledStylesheet::path();
+            // The server is a separate PHP process. It cannot open the micro
+            // executable as a phar, so this has to be the copy inside the
+            // extracted archive, the same way the autoload path is.
+            $environment['HYDE_BUNDLED_STYLESHEET'] = $this->resourcePath('runtime/'.RuntimeManager::STYLESHEET_FILE);
         }
 
         return $environment;
