@@ -119,7 +119,16 @@ final class ComposerManifest
             return null;
         }
 
-        foreach (array_merge($data['packages'] ?? [], $data['packages-dev'] ?? []) as $entry) {
+        $packages = $data['packages'] ?? [];
+        $devPackages = $data['packages-dev'] ?? [];
+
+        // A lock file can be valid JSON and still not be a lock file. array_merge()
+        // throws a TypeError on a string here, which is a poor way for `hyde info` to fail.
+        if (! is_array($packages) || ! is_array($devPackages)) {
+            return null;
+        }
+
+        foreach (array_merge($packages, $devPackages) as $entry) {
             if (is_array($entry) && ($entry['name'] ?? null) === $package) {
                 return isset($entry['version']) ? ltrim((string) $entry['version'], 'v') : null;
             }

@@ -70,15 +70,20 @@ Download the executable for your platform from the [latest release](https://gith
 
 ```bash
 # macOS, Apple Silicon
-curl -L https://github.com/hydephp/cli/releases/latest/download/hyde-macos-arm64 -o hyde
-chmod +x hyde && sudo mv hyde /usr/local/bin/hyde
+curl -fL https://github.com/hydephp/cli/releases/latest/download/hyde-macos-arm64 -o hyde.tmp \
+  && chmod +x hyde.tmp \
+  && sudo mv hyde.tmp /usr/local/bin/hyde
 ```
 
 ```bash
 # Linux, x86_64
-curl -L https://github.com/hydephp/cli/releases/latest/download/hyde-linux-x86_64 -o hyde
-chmod +x hyde && sudo mv hyde /usr/local/bin/hyde
+curl -fL https://github.com/hydephp/cli/releases/latest/download/hyde-linux-x86_64 -o hyde.tmp \
+  && chmod +x hyde.tmp \
+  && sudo mv hyde.tmp /usr/local/bin/hyde
 ```
+
+`-f` makes curl exit non-zero on an HTTP error, and the move happens only after that download
+succeeds, so a failed request is not installed over an existing `hyde`.
 
 > On macOS, download with `curl` rather than through a browser. A browser marks the file as
 > quarantined, and Gatekeeper will refuse to run it until you clear that with
@@ -91,11 +96,12 @@ Every asset is published with an OpenSSL signature (`<asset>.sig.bin`), which is
 
 ```bash
 docker pull ghcr.io/hydephp/cli:latest
-docker run --rm -it -v "$(pwd):/site" ghcr.io/hydephp/cli:latest build
+docker run --rm -it -v "$(pwd):/site" --user "$(id -u):$(id -g)" ghcr.io/hydephp/cli:latest build
 ```
 
-The image is a bare Alpine with the Linux executable in it: it needs no PHP layer, because
-the executable brings its own.
+The image is a bare Alpine with the Linux executable in it, published for x86_64 and arm64.
+It needs no PHP layer, because the executable brings its own. The process runs as uid 1000.
+`--user` matches your account, so the files written into the mounted directory belong to you.
 
 Images are tagged `2`, `2.y` and `2.y.z`. `latest` is only the highest major.
 

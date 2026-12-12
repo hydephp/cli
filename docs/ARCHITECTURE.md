@@ -62,8 +62,8 @@ The two dependency graphs never share a process.
 directory, in order:
 
 1. A `composer.json` that **actually declares Hyde** makes it a Composer project root.
-2. Otherwise, a portable marker (`_pages`, `_posts`, `_docs`, `_media`, `hyde.yml`,
-   `hyde.yaml`) makes it a Portable project root, and stops the search.
+2. Otherwise, a portable marker (`_pages`, `_posts`, `_docs`, `_media`, `_static`,
+   `hyde.yml`, `hyde.yaml`) makes it a Portable project root, and stops the search.
 3. Otherwise, a `composer.json` is a boundary: it is not a Hyde project, so detection
    fails rather than walking into an enclosing project.
 4. Otherwise the search continues with the parent directory.
@@ -338,7 +338,10 @@ fails verification is exactly what the extraction does.
 
 A plain PHP CLI cannot open the combined binary as a PHAR — the PHAR extension rejects the
 native prefix. So `hyde serve` reads the archive from a copy extracted next to the PHP
-runtime, and the CLI needs to know where the archive begins.
+runtime, and the CLI needs to know where the archive begins. Each build keeps its own
+copy, named by the checksum of its payload. A later build leaves the copies already
+there: the preview server re-reads its archive on every request, and removing it would
+end a server started by another version that shares this PHP runtime.
 
 The build records `payload_offset` (the size of `micro.sfx`) in `runtime.json`. That
 offset is a **hint, not a fact**: code signing, stripping, an embedded ini, or a Windows

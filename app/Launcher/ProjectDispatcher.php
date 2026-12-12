@@ -12,6 +12,8 @@ use function getenv;
 use function realpath;
 use function array_merge;
 use function array_values;
+use function strpos;
+use function substr;
 use function str_starts_with;
 
 /**
@@ -142,7 +144,7 @@ class ProjectDispatcher
 
             Expected to find: {$project->autoloadPath()}
 
-            Run `composer install` in {$project->root} and try again.
+            Run `hyde composer install` in {$project->root} and try again.
 
             Hyde will not build a Composer project using the framework bundled in the
             CLI, as that would use a different version of Hyde than your project
@@ -156,7 +158,7 @@ class ProjectDispatcher
 
             Expected to find: {$project->entryPoint()}
 
-            Restore the file from the hyde/hyde skeleton, or run `composer install`
+            Restore the file from the hyde/hyde skeleton, or run `hyde composer install`
             in {$project->root} to have Composer put it back.
             TEXT);
         }
@@ -169,18 +171,22 @@ class ProjectDispatcher
 
             Hyde runs a Composer project through its own entry point, which has to be the
             PHP file the hyde/hyde skeleton provides. If you copied the Hyde executable
-            into the project, remove it and run `composer install` to restore the file.
+            into the project, remove it and run `hyde composer install` to restore the file.
             TEXT);
         }
     }
 
     /**
-     * Does the given file look like a PHP script rather than a native binary?
+     * Does the given file look like a PHP script rather than a native binary or another language?
      *
-     * The project's entry point is run by the bundled PHP runtime, so handing it a
-     * compiled executable would fail in a way that says nothing useful. A script has
-     * to *open* with a shebang or a PHP tag; matching anywhere in the file would
-     * accept a binary that happens to contain the bytes somewhere inside it.
+     * The project's entry point is run by the bundled PHP runtime. A compiled executable
+     * fails in a way that says nothing useful. Another language's script that merely
+     * starts with a shebang is worse: PHP skips that line, prints the rest of the file
+     * as text, and exits 0, which the launcher would report as a successful build.
+     *
+     * A script has to open with a PHP tag, optionally after one shebang line. Matching
+     * anywhere in the file would accept a binary that happens to contain the bytes
+     * somewhere inside it.
      */
     protected function isPhpScript(string $path): bool
     {
@@ -190,10 +196,20 @@ class ProjectDispatcher
             return false;
         }
 
-        $head = ltrim((string) fread($handle, 64), "\xEF\xBB\xBF \t\r\n");
+        $head = ltrim((string) fread($handle, 512), "\xEF\xBB\xBF \t\r\n");
 
         fclose($handle);
 
-        return str_starts_with($head, '#!') || str_starts_with($head, '<?php') || str_starts_with($head, '<?=');
+        if (str_starts_with($head, '#!')) {
+            $newline = strpos($head, "\n");
+
+            if ($newline === false) {
+                return false;
+            }
+
+            $head = ltrim(substr($head, $newline + 1), " \t\r\n");
+        }
+
+        return str_starts_with($head, '<?php') || str_starts_with($head, '<?=');
     }
 }
