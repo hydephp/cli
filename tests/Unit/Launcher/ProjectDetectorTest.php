@@ -192,6 +192,30 @@ it('does not walk past an unrelated composer project', function () {
         );
 });
 
+it('treats a static-only directory as its own portable project', function () {
+    $path = TemporaryProject::portable([
+        '_pages/index.md' => "# Parent\n",
+        'another-site/_static/index.html' => "<p>Static</p>\n",
+    ]);
+
+    expect((new ProjectDetector())->detect($path.'/another-site'))
+        ->type->toBe(ProjectType::Portable)
+        ->root->toBe($path.'/another-site');
+});
+
+it('does not reject a static-only site inside an unrelated composer project', function () {
+    $path = TemporaryProject::directory();
+
+    TemporaryProject::write($path, [
+        'composer.json' => '{"name":"acme/repo","require":{"monolog/monolog":"^3.0"}}',
+        'docs/_static/index.html' => "<p>Docs</p>\n",
+    ]);
+
+    expect((new ProjectDetector())->detect($path.'/docs'))
+        ->type->toBe(ProjectType::Portable)
+        ->root->toBe($path.'/docs');
+});
+
 it('does not attribute a nested portable site to an enclosing composer project', function () {
     $path = TemporaryProject::composer();
 
