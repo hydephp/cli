@@ -307,7 +307,7 @@ try {
         Pass 'a Composer project with no vendor fails'
     }
 
-    Assert-Contains 'the failure names composer install' $brokenBuild.Output 'composer install'
+    Assert-Contains 'the failure names hyde composer install' $brokenBuild.Output 'hyde composer install'
     Assert-Missing 'nothing was built' (Join-Path $broken '_site')
 
     # The command that repairs that project has to be answerable *in* it. It is handled

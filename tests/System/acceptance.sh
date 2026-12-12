@@ -297,7 +297,7 @@ else
     pass "a Composer project with no vendor fails"
 fi
 
-assert_contains "the failure names composer install" "$BROKEN_OUTPUT" "composer install"
+assert_contains "the failure names hyde composer install" "$BROKEN_OUTPUT" "hyde composer install"
 assert_missing "nothing was built" "$BROKEN/_site"
 
 # The command that repairs that project has to be answerable *in* it. It is handled
