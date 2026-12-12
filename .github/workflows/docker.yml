@@ -14,12 +14,25 @@ env:
 
 jobs:
 
-  # The image needs the Linux executable, which is not committed to the repository. This
+  # The image needs the Linux executables, which are not committed to the repository. This
   # workflow runs after publish-release.yml has successfully published the artifacts, so
-  # it takes the executable from that exact release rather than rebuilding it.
+  # it takes the executables from that exact release rather than rebuilding them.
+  #
+  # Each platform is built from its own binary and pushed by digest. The merge job
+  # publishes one manifest list, so `ghcr.io/hydephp/cli:latest` is native on both
+  # x86_64 and arm64.
   build-docker-image:
     if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    name: Image (${{ matrix.platform }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux/amd64
+            artifact: hyde-linux-x86_64
+          - platform: linux/arm64
+            artifact: hyde-linux-arm64
 
     permissions:
       contents: read
@@ -48,9 +61,9 @@ jobs:
           mkdir -p builds
           gh release download "v${VERSION}" \
             --repo "${{ github.repository }}" \
-            --pattern "hyde-linux-x86_64" \
+            --pattern "${{ matrix.artifact }}" \
             --dir builds
-          chmod +x builds/hyde-linux-x86_64
+          chmod +x "builds/${{ matrix.artifact }}"
 
       # Install the cosign tool
       # https://github.com/sigstore/cosign-installer
@@ -58,6 +71,11 @@ jobs:
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 #v4.1.2
         with:
           cosign-release: 'v2.2.4'
+
+      # QEMU is what lets the arm64 image build on the amd64 runner. The Dockerfile
+      # runs chmod and adduser, which execute inside the target platform.
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
 
       # Set up BuildKit Docker container builder to be able to build
       # multi-platform images and export cache
@@ -85,20 +103,34 @@ jobs:
             type=raw,value=latest
             type=raw,value=${{ env.VERSION }}
 
-      # Build and push Docker image with Buildx
-      # https://github.com/docker/build-push-action
+      # Push this platform by digest only. Tagging it here would publish a
+      # single-architecture image under the name the manifest list should own.
       - name: Build and push Docker image
         id: build-and-push
         uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
         with:
           context: .
+          platforms: ${{ matrix.platform }}
           build-args: |
-            ARTIFACT=hyde-linux-x86_64
-          push: ${{ github.event_name != 'pull_request' }}
-          tags: ${{ steps.meta.outputs.tags }}
+            ARTIFACT=${{ matrix.artifact }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          outputs: type=image,name=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }},push-by-digest=true,name-canonical=true,push=true
+          cache-from: type=gha,scope=${{ matrix.artifact }}
+          cache-to: type=gha,scope=${{ matrix.artifact }},mode=max
+
+      - name: Export digest
+        run: |
+          mkdir -p "${RUNNER_TEMP}/digests"
+          digest="${{ steps.build-and-push.outputs.digest }}"
+          touch "${RUNNER_TEMP}/digests/${digest#sha256:}"
+
+      - name: Upload digest
+        uses: actions/upload-artifact@v7
+        with:
+          name: digests-${{ matrix.artifact }}
+          path: ${{ runner.temp }}/digests/*
+          if-no-files-found: error
+          retention-days: 1
 
       # Sign the resulting Docker image digests.
       # This will only write to the public Rekor transparency log when the Docker
@@ -114,3 +146,60 @@ jobs:
         # This step uses the identity token to provision an ephemeral certificate
         # against the sigstore community Fulcio instance.
         run: echo "${TAGS}" | xargs -I {} cosign sign --yes {}@${DIGEST}
+
+  # One tag that points at both platform images.
+  merge-docker-manifest:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    name: Publish multi-arch manifest
+    runs-on: ubuntu-latest
+    needs: build-docker-image
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Get current version
+        run: |
+          set -euo pipefail
+
+          version="$(php ./bin/get-release-version.php)"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Download digests
+        uses: actions/download-artifact@v4
+        with:
+          pattern: digests-*
+          path: /tmp/digests
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+
+      - name: Log into registry ${{ env.REGISTRY }}
+        uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@c1e51972afc2121e065aed6d45c65596fe445f3f # v5.8.0
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=raw,value=latest
+            type=raw,value=${{ env.VERSION }}
+
+      - name: Create and push the manifest list
+        working-directory: /tmp/digests
+        run: |
+          set -euo pipefail
+
+          docker buildx imagetools create $(jq -cr '.tags | map("-t " + .) | join(" ")' <<< "$DOCKER_METADATA_OUTPUT_JSON") \
+            $(printf '${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}@sha256:%s ' *)
