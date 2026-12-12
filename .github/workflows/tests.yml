@@ -28,7 +28,7 @@ jobs:
           coverage: xdebug
           extensions: fileinfo, mbstring, dom, simplexml, xmlwriter
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Cache Composer packages
         uses: actions/cache@v6
@@ -95,7 +95,7 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: fileinfo, mbstring, dom, simplexml, xmlwriter
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Validate composer.json and composer.lock
         run: composer validate --strict
@@ -126,7 +126,7 @@ jobs:
           php-version: "8.4"
           extensions: fileinfo, mbstring, dom, simplexml, xmlwriter
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install dependencies
         run: composer install --no-interaction --no-progress --prefer-dist
