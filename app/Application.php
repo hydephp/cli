@@ -21,7 +21,7 @@ class Application extends \Hyde\Foundation\Application
      * A Composer project can still declare any Hyde version; this constant only
      * decides which generation `hyde new --composer` asks Packagist for.
      */
-    final public const APP_VERSION = '2.0.0';
+    final public const APP_VERSION = '2.0.1';
 
     /**
      * Get the path to the cached packages.php file.
