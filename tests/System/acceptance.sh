@@ -7,15 +7,28 @@
 # only `sh` and `curl`, so it can run inside a container where PHP was never
 # installed and where the PHP test suite therefore cannot run at all.
 #
-# Usage: tests/System/acceptance.sh /path/to/hyde-linux-x86_64
+# Usage: tests/System/acceptance.sh /path/to/hyde-linux-x86_64 <expected-cli-version>
 
 set -eu
 
 HYDE="${1:-}"
+EXPECTED_VERSION="${2:-}"
+
+usage() {
+    echo "Usage: $0 /path/to/hyde-executable <expected-cli-version>" >&2
+    exit 2
+}
 
 if [ -z "$HYDE" ] || [ ! -x "$HYDE" ]; then
-    echo "Usage: $0 /path/to/hyde-executable" >&2
-    exit 2
+    usage
+fi
+
+# The expected version is supplied by the caller, which reads it out of the checked-out
+# `app/Application.php`. It is never read back out of the executable under test: an
+# artifact built from the wrong sources would then assert itself as correct, which
+# is the one thing this check exists to catch. Hence required, not defaulted.
+if [ -z "$EXPECTED_VERSION" ]; then
+    usage
 fi
 
 # Almost every check runs the executable from inside a directory it just made, so a
@@ -217,7 +230,15 @@ case "$FRAMEWORK" in
     *) fail "info reports a 2.x framework" "got: ${FRAMEWORK:-<empty>}" ;;
 esac
 
-assert_contains "info reports CLI 2.0.0" "$INFO_OUTPUT" "2.0.0"
+# The whole of `info` names several versions, so the CLI's own is read off its own
+# labelled line and compared exactly. Searching the whole output would let the
+# embedded framework's version satisfy an assertion about the executable's.
+CLI_VERSION="$(printf '%s\n' "$INFO_OUTPUT" | sed -n 's/^Hyde CLI:[[:space:]]*//p')"
+if [ "$CLI_VERSION" = "$EXPECTED_VERSION" ]; then
+    pass "info reports CLI $EXPECTED_VERSION"
+else
+    fail "info reports CLI $EXPECTED_VERSION" "got: ${CLI_VERSION:-<empty>}"
+fi
 
 LIST_OUTPUT="$(cd "$SITE" && "$HYDE" list --no-ansi 2>&1)"
 
