@@ -260,7 +260,9 @@ test('signature verification rejects a signature made by a different key', funct
 });
 
 test('get latest release information', function () {
-    $class = new InspectableSelfUpdateCommand();
+    // Release selection only ever looks at this executable's own major, so the version
+    // standing here is stated rather than inherited from the repository's.
+    $class = new InspectableSelfUpdateCommand('2.0.0');
     $class->setProperty('releaseResponse', json_encode([releaseFixture('v2.4.0')]));
 
     $result = (array) $class->getLatestReleaseInformationFromGitHub();
@@ -275,7 +277,7 @@ test('get latest release information', function () {
 });
 
 test('every platform has a signature published alongside its artifact', function () {
-    $class = new InspectableSelfUpdateCommand();
+    $class = new InspectableSelfUpdateCommand('2.0.0');
     $class->setProperty('releaseResponse', json_encode([releaseFixture('v2.0.0')]));
 
     $release = $class->getLatestReleaseInformationFromGitHub();
@@ -364,8 +366,28 @@ test('debug helper does not print debug when not verbose', function () {
     $class->debug('Debug message');
 });
 
-it('finds a same-major update and leaves a newer major alone', function () {
+it('reads the installed version from the application when nothing is stubbed', function () {
     $class = new InspectableSelfUpdateCommand();
+
+    expect($class->getAppVersion())->toBe('v'.App\Application::APP_VERSION)
+        ->and($class->applicationMajor())->toBe((int) explode('.', App\Application::APP_VERSION)[0]);
+});
+
+it('answers with the stubbed installed version, major included', function () {
+    // Both the version and the major must follow the stub. They used to be read from
+    // the constant separately, so a stub could be honoured by one and ignored by
+    // the other, and a release-selection test would silently test nothing.
+    $class = new InspectableSelfUpdateCommand('3.4.5');
+
+    expect($class->getAppVersion())->toBe('v3.4.5')
+        ->and($class->applicationMajor())->toBe(3);
+});
+
+// The releases a given executable will and will not install are a function of the
+// version it is standing on, so each of these states which version that is.
+
+it('finds a same-major update and leaves a newer major alone', function () {
+    $class = new InspectableSelfUpdateCommand('2.0.0');
     $releases = [
         releaseFixture('v3.1.0'),
         releaseFixture('v2.1.0'),
@@ -385,7 +407,7 @@ it('finds a same-major update and leaves a newer major alone', function () {
 });
 
 it('reports the current release when this major is already current', function () {
-    $class = new InspectableSelfUpdateCommand();
+    $class = new InspectableSelfUpdateCommand('2.0.0');
     $releases = [
         releaseFixture('v2.0.0'),
         releaseFixture('v0.12.1'),
@@ -429,7 +451,7 @@ it('fails the update when the replaced executable does not start', function () {
 })->skipOnWindows();
 
 it('ignores a newer major when nothing newer exists on this major', function () {
-    $class = new InspectableSelfUpdateCommand();
+    $class = new InspectableSelfUpdateCommand('2.0.0');
     $releases = [
         releaseFixture('v3.0.0'),
         releaseFixture('v2.0.0'),
@@ -446,7 +468,7 @@ it('ignores a newer major when nothing newer exists on this major', function () 
 });
 
 it('does not install anything when the only releases of this major are prereleases', function () {
-    $class = new InspectableSelfUpdateCommand();
+    $class = new InspectableSelfUpdateCommand('2.0.0');
     $releases = [
         releaseFixture('v2.1.0', prerelease: true),
         releaseFixture('v2.0.0-rc.1', prerelease: true),
@@ -476,6 +498,7 @@ function releaseFixture(string $tag, bool $prerelease = false, bool $draft = fal
  * @method string getUserAgent()
  * @method array parseVersion(string $semver)
  * @method string getAppVersion()
+ * @method int applicationMajor()
  * @method int compareVersions(array $currentVersion, array $latestVersion)
  * @method string findApplicationPath()
  * @method void printVersionStateInformation(int $state)
@@ -499,11 +522,30 @@ class InspectableSelfUpdateCommand extends SelfUpdateCommand
 {
     public $output;
 
-    public function __construct()
+    /**
+     * The installed version to answer with, in place of `Application::APP_VERSION`.
+     *
+     * A release-selection test states which version it is standing on; it must not
+     * inherit whatever version this repository happens to be on, or publishing a
+     * release breaks the suite that was supposed to vouch for it.
+     */
+    private ?string $installedVersion;
+
+    public function __construct(?string $installedVersion = null)
     {
         parent::__construct();
 
+        $this->installedVersion = $installedVersion;
         $this->releaseResponse = file_get_contents(__DIR__.'/../Fixtures/general/github-release-api-response.json');
+    }
+
+    protected function getAppVersion(): string
+    {
+        // `applicationMajor()` reads the installed version through this method, so
+        // overriding it here is enough to stub both consistently.
+        return $this->installedVersion === null
+            ? parent::getAppVersion()
+            : 'v'.ltrim($this->installedVersion, 'v');
     }
 
     public function property(string $property): mixed

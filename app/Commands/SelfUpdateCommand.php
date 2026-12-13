@@ -200,9 +200,16 @@ class SelfUpdateCommand extends Command
         return json_encode($releases, JSON_THROW_ON_ERROR);
     }
 
+    /**
+     * The major version this executable updates within.
+     *
+     * Derived from `getAppVersion()` rather than from the constant directly, so that
+     * the installed version has exactly one source. Reading the constant here as
+     * well would let the two disagree, which is only ever a bug.
+     */
     protected function applicationMajor(): int
     {
-        return (int) explode('.', Application::APP_VERSION)[0];
+        return $this->parseVersion($this->getAppVersion())['major'];
     }
 
     /**
