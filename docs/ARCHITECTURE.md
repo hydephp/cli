@@ -470,6 +470,19 @@ are not published, and that series does not update onto this one.
 | `tests/System/acceptance.sh` | The same acceptance criteria, in POSIX shell, for a container where PHP was never installed | `sh` and `curl` only |
 | `tests/System/acceptance.ps1` | The Windows equivalent | PowerShell only |
 
+Both acceptance scripts take the CLI version they should see as a required second
+argument — `acceptance.sh <executable> <version>`, `acceptance.ps1 -Hyde <executable>
+-Version <version>`. They hold no version of their own: `runtime.yml`'s `version` job
+reads it out of the checked-out `app/Application.php` with `bin/get-release-version.php`,
+the same script the release pipelines use, and passes it to all five runs. Reading the
+version back out of the artifact would make the check vacuous, since an executable
+built from the wrong sources would then confirm its own version; and a literal in
+the script would have to be edited by hand on every release, which is what broke
+the suite after v2.0.1. For the same reason no PHP test asserts a version literal
+either: the release-selection tests in `tests/Unit/SelfUpdateCommandUnitTest.php`
+state the version they stand on through `InspectableSelfUpdateCommand`, so
+publishing a release cannot fail the suite that vouched for it.
+
 CI is split along the same line. `tests.yml` and `build-native.yml` are Build CI: they may
 install PHP, Composer and a compiler toolchain. `runtime.yml` is Runtime CI: it downloads
 the artifacts and proves them on machines that have none of that, with the authoritative
