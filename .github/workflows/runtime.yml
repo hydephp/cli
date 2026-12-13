@@ -8,8 +8,11 @@ on:
   pull_request:
     branches: [ "master", "2.x", "v3", "release/**" ]
 
-# Runtime CI. Nothing here may install PHP, Composer, or a vendor directory. The whole
-# point of these jobs is that the artifact works on a machine that has none of them.
+# Runtime CI. No job that runs an artifact may install PHP, Composer, or a vendor
+# directory. The whole point of those jobs is that the artifact works on a machine
+# that has none of them. The two jobs that do install PHP — `version`, which reads
+# a constant out of the sources, and `composer-dispatch`, which installs the
+# *project's* dependency graph — never run the artifact in that environment.
 #
 # The authoritative Linux acceptance test runs the hyde-linux-x86_64 artifact inside a
 # minimal container on a native x86_64 runner, where PHP is never installed. macOS
@@ -73,8 +76,40 @@ jobs:
       runner: windows-2022
       artifact: hyde-windows-x86_64.exe
 
+  # The version every acceptance run asserts `hyde info` reports. It is read out of the
+  # checked-out `app/Application.php` by the same script the release pipelines use, so
+  # there is one answer to what this commit's version is, and the acceptance scripts
+  # hold none of their own. Reading it back out of the artifact instead would make
+  # the check vacuous: a binary built from the wrong sources would confirm itself.
+  #
+  # This job never runs an artifact, so the PHP it installs cannot be leaned on by one.
+  version:
+    runs-on: ubuntu-latest
+    name: Expected CLI version
+
+    outputs:
+      cli: ${{ steps.read.outputs.cli }}
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: |
+            app/Application.php
+            bin/get-release-version.php
+            bin/lib/application-version.php
+          sparse-checkout-cone-mode: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+
+      - id: read
+        run: |
+          echo "cli=$(php ./bin/get-release-version.php)" >> $GITHUB_OUTPUT
+          echo "Expecting HydeCLI v$(php ./bin/get-release-version.php)"
+
   linux-x86_64-acceptance:
-    needs: build-linux-x86_64
+    needs: [ build-linux-x86_64, version ]
     runs-on: ubuntu-latest
     name: Linux acceptance (hyde-linux-x86_64)
 
@@ -101,11 +136,12 @@ jobs:
         run: |
           docker run --rm \
             -v "$PWD:/work" -w /work \
+            -e EXPECTED_VERSION="${{ needs.version.outputs.cli }}" \
             alpine:3.20 \
-            sh -c 'apk add --no-cache curl >/dev/null && sh tests/System/acceptance.sh /work/artifact/hyde-linux-x86_64'
+            sh -c 'apk add --no-cache curl >/dev/null && sh tests/System/acceptance.sh /work/artifact/hyde-linux-x86_64 "$EXPECTED_VERSION"'
 
   linux-arm64-acceptance:
-    needs: build-linux-arm64
+    needs: [ build-linux-arm64, version ]
     runs-on: ubuntu-24.04-arm
     name: Linux acceptance (hyde-linux-arm64)
 
@@ -128,11 +164,12 @@ jobs:
         run: |
           docker run --rm \
             -v "$PWD:/work" -w /work \
+            -e EXPECTED_VERSION="${{ needs.version.outputs.cli }}" \
             alpine:3.20 \
-            sh -c 'apk add --no-cache curl >/dev/null && sh tests/System/acceptance.sh /work/artifact/hyde-linux-arm64'
+            sh -c 'apk add --no-cache curl >/dev/null && sh tests/System/acceptance.sh /work/artifact/hyde-linux-arm64 "$EXPECTED_VERSION"'
 
   macos-arm64-acceptance:
-    needs: build-macos-arm64
+    needs: [ build-macos-arm64, version ]
     runs-on: macos-latest
     name: macOS acceptance (hyde-macos-arm64)
 
@@ -154,10 +191,10 @@ jobs:
         run: |
           chmod +x artifact/hyde-macos-arm64
           env -i PATH=/usr/bin:/bin HOME="$HOME" \
-            sh tests/System/acceptance.sh "$PWD/artifact/hyde-macos-arm64"
+            sh tests/System/acceptance.sh "$PWD/artifact/hyde-macos-arm64" "${{ needs.version.outputs.cli }}"
 
   macos-x86_64-acceptance:
-    needs: build-macos-x86_64
+    needs: [ build-macos-x86_64, version ]
     runs-on: macos-15-intel
     name: macOS acceptance (hyde-macos-x86_64)
 
@@ -177,10 +214,10 @@ jobs:
         run: |
           chmod +x artifact/hyde-macos-x86_64
           env -i PATH=/usr/bin:/bin HOME="$HOME" \
-            sh tests/System/acceptance.sh "$PWD/artifact/hyde-macos-x86_64"
+            sh tests/System/acceptance.sh "$PWD/artifact/hyde-macos-x86_64" "${{ needs.version.outputs.cli }}"
 
   windows-x86_64-acceptance:
-    needs: build-windows-x86_64
+    needs: [ build-windows-x86_64, version ]
     runs-on: windows-latest
     name: Windows acceptance (hyde-windows-x86_64.exe)
 
@@ -201,7 +238,7 @@ jobs:
         run: |
           # Strip anything PHP-shaped out of PATH so the executable cannot lean on it.
           $env:PATH = ($env:PATH -split ';' | Where-Object { $_ -notmatch 'php|composer|chocolatey' }) -join ';'
-          pwsh tests/System/acceptance.ps1 -Hyde "$PWD\artifact\hyde-windows-x86_64.exe"
+          pwsh tests/System/acceptance.ps1 -Hyde "$PWD\artifact\hyde-windows-x86_64.exe" -Version "${{ needs.version.outputs.cli }}"
 
   composer-dispatch:
     needs: build-linux-x86_64

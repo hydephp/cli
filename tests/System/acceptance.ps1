@@ -3,17 +3,30 @@
 # The PowerShell counterpart of tests/System/acceptance.sh. It needs nothing installed
 # beyond PowerShell itself, so it can run on a machine where PHP was never present.
 #
-# Usage: pwsh tests/System/acceptance.ps1 -Hyde C:\path\to\hyde-windows-x86_64.exe
+# Usage: pwsh tests/System/acceptance.ps1 -Hyde C:\path\to\hyde-windows-x86_64.exe -Version 2.0.1
 
 param(
     [Parameter(Mandatory = $true)]
-    [string] $Hyde
+    [string] $Hyde,
+
+    # The expected CLI version, read by the caller out of the checked-out
+    # `app/Application.php`. Never read back out of the executable under test: an
+    # artifact built from the wrong sources would then assert itself as correct.
+    [Parameter(Mandatory = $true)]
+    [string] $Version
 )
 
 $ErrorActionPreference = 'Continue'
 
 if (-not (Test-Path $Hyde)) {
     Write-Error "Not found: $Hyde"
+    exit 2
+}
+
+# `Mandatory` would prompt for a missing -Version, which in CI is a hang rather than a
+# failure. Exit the way acceptance.sh does when its second argument is absent.
+if ([string]::IsNullOrWhiteSpace($Version)) {
+    Write-Error "Usage: $PSCommandPath -Hyde <executable> -Version <expected-cli-version>"
     exit 2
 }
 
@@ -207,7 +220,16 @@ try {
         Fail 'info reports a 2.x framework' "got: $framework"
     }
 
-    Assert-Contains 'info reports CLI 2.0.0' $info.Output '2.0.0'
+    # `info` names several versions, so the CLI's own is read off its own labelled line
+    # and compared exactly. Searching the whole output would let the embedded
+    # framework's version satisfy an assertion about the executable's.
+    $cliLine = ($info.Output -split "`n" | Where-Object { $_ -match '^Hyde CLI:' } | Select-Object -First 1)
+    $cliVersion = ($cliLine -replace '^Hyde CLI:\s*', '').Trim()
+    if ($cliVersion -eq $Version) {
+        Pass "info reports CLI $Version"
+    } else {
+        Fail "info reports CLI $Version" "got: $cliVersion"
+    }
 
     $listed = Invoke-Hyde $site @('list', '--no-ansi')
 
