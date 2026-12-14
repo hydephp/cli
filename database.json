@@ -1,13 +1,13 @@
 {
     "_database": {
-        "last_updated": 1796612590,
-        "content_hash": "62b5c281edbf5d484081d28a6319afe352e59c117e48aac021db23a5bf1ee805",
-        "total_views": 5153,
-        "total_clones": 39080,
-        "total_installs": 474,
-        "total_binary_downloads": 323,
-        "database_size_bytes": 258658,
-        "database_size_lines": 8044
+        "last_updated": 1797241957,
+        "content_hash": "178ff98e502aab85e39ad69072666247fad9b0d405b49f1ef480d8287ad09230",
+        "total_views": 5217,
+        "total_clones": 40735,
+        "total_installs": 867,
+        "total_binary_downloads": 568,
+        "database_size_bytes": 262762,
+        "database_size_lines": 8166
     },
     "traffic": {
         "2023-12-01T00:00:00Z": {
@@ -5505,6 +5505,86 @@
                 "count": 11,
                 "uniques": 3
             }
+        },
+        "2026-12-06T00:00:00Z": {
+            "views": {
+                "count": 3,
+                "uniques": 3
+            },
+            "clones": {
+                "count": 8,
+                "uniques": 6
+            }
+        },
+        "2026-12-07T00:00:00Z": {
+            "views": {
+                "count": 13,
+                "uniques": 7
+            },
+            "clones": {
+                "count": 4,
+                "uniques": 4
+            }
+        },
+        "2026-12-08T00:00:00Z": {
+            "views": {
+                "count": 17,
+                "uniques": 3
+            },
+            "clones": {
+                "count": 427,
+                "uniques": 3
+            }
+        },
+        "2026-12-09T00:00:00Z": {
+            "views": {
+                "count": 4,
+                "uniques": 4
+            },
+            "clones": {
+                "count": 120,
+                "uniques": 23
+            }
+        },
+        "2026-12-10T00:00:00Z": {
+            "views": {
+                "count": 5,
+                "uniques": 4
+            },
+            "clones": {
+                "count": 29,
+                "uniques": 10
+            }
+        },
+        "2026-12-11T00:00:00Z": {
+            "views": {
+                "count": 4,
+                "uniques": 4
+            },
+            "clones": {
+                "count": 7,
+                "uniques": 1
+            }
+        },
+        "2026-12-12T00:00:00Z": {
+            "views": {
+                "count": 16,
+                "uniques": 3
+            },
+            "clones": {
+                "count": 797,
+                "uniques": 38
+            }
+        },
+        "2026-12-13T00:00:00Z": {
+            "views": {
+                "count": 2,
+                "uniques": 2
+            },
+            "clones": {
+                "count": 263,
+                "uniques": 53
+            }
         }
     },
     "popular": {
@@ -7975,7 +8055,7 @@
                 "664fc22ff9ed0a3f5c155674e66930089efda2d05f1570b9e6623c27300a5428": {
                     "path": "\/hydephp\/cli",
                     "title": "Overview",
-                    "count": 3,
+                    "count": 16,
                     "uniques": 3
                 },
                 "84cb0735337887c144ff36902c673fc4b745f2c02ca391648d9a818ce6296113": {
@@ -8029,6 +8109,48 @@
                 "66cd5dbba5e778b10166c0b3424893cfaf1440698acae588c854d1c2bc44ab49": {
                     "path": "\/hydephp\/cli\/commit\/79bd3d457b22af3376c3037a1b4347df9c236914",
                     "title": "\/commit\/79bd3d457b22af3376c3037a1b4347df9c236914",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "7254fe1988ec9710fb5729de3df738fe529045ceb97cb556fd8888effa6de2be": {
+                    "path": "\/hydephp\/cli\/pulls",
+                    "title": "\/pulls",
+                    "count": 6,
+                    "uniques": 1
+                },
+                "40bf2ba97da83ce2297e05940e37695d34658938f15e9c53eb5c91c62aeea51f": {
+                    "path": "\/hydephp\/cli\/actions\/workflows\/create-release.yml",
+                    "title": "\/actions\/workflows\/create-release.yml",
+                    "count": 3,
+                    "uniques": 1
+                },
+                "b31d54f6843cd29ab759b21c0e67dbc4dedf8c4a388db25cb092e218b6aee3e2": {
+                    "path": "\/hydephp\/cli\/releases",
+                    "title": "\/releases",
+                    "count": 2,
+                    "uniques": 1
+                },
+                "123340aeb0d4c62bcca96034e528e5cd7e928d03691c8cf7d60064bf196674f3": {
+                    "path": "\/hydephp\/cli\/actions",
+                    "title": "\/actions",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "8ebc669b3ce4a88ed69a7b2f63be2cc146ecadbb96e2f7497302052f1d496b25": {
+                    "path": "\/hydephp\/cli\/actions\/runs\/48101010230",
+                    "title": "\/actions\/runs\/48101010230",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "7f97537d5110c9d6048cb86d9cd207d71200b71f8f22cd8af3a3bc1544b1b360": {
+                    "path": "\/hydephp\/cli\/actions\/runs\/48101010230\/job\/147609664835",
+                    "title": "\/actions\/runs\/48101010230\/job\/147609664835",
+                    "count": 1,
+                    "uniques": 1
+                },
+                "1977dffdab18ca1feaf61d1d8bad9171d3e606177805b5c673e78978bca4d980": {
+                    "path": "\/hydephp\/cli\/blob\/8c977a3caf6f0bd8c296734f5fa135e0d6a1d6e0\/.github\/workflows\/code-intelligence.yml",
+                    "title": "\/blob\/8c977a3caf6f0bd8c296734f5fa135e0d6a1d6e0\/.github\/workflows\/code-intelligence.yml",
                     "count": 1,
                     "uniques": 1
                 }
