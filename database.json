@@ -1,13 +1,13 @@
 {
     "_database": {
-        "last_updated": 1797241957,
-        "content_hash": "178ff98e502aab85e39ad69072666247fad9b0d405b49f1ef480d8287ad09230",
-        "total_views": 5217,
-        "total_clones": 40735,
-        "total_installs": 867,
-        "total_binary_downloads": 568,
-        "database_size_bytes": 262762,
-        "database_size_lines": 8166
+        "last_updated": 1797814609,
+        "content_hash": "ef1bfdfa78451f5146661701b7228bf05f3b2fc201edebda7e37b7095a1fbe3f",
+        "total_views": 5230,
+        "total_clones": 40912,
+        "total_installs": 874,
+        "total_binary_downloads": 574,
+        "database_size_bytes": 264751,
+        "database_size_lines": 8238
     },
     "traffic": {
         "2023-12-01T00:00:00Z": {
@@ -5585,6 +5585,66 @@
                 "count": 263,
                 "uniques": 53
             }
+        },
+        "2026-12-14T00:00:00Z": {
+            "views": {
+                "count": 4,
+                "uniques": 3
+            },
+            "clones": {
+                "count": 124,
+                "uniques": 15
+            }
+        },
+        "2026-12-15T00:00:00Z": {
+            "views": {
+                "count": 2,
+                "uniques": 2
+            },
+            "clones": {
+                "count": 45,
+                "uniques": 12
+            }
+        },
+        "2026-12-16T00:00:00Z": {
+            "views": {
+                "count": 3,
+                "uniques": 3
+            },
+            "clones": {
+                "count": 5,
+                "uniques": 4
+            }
+        },
+        "2026-12-17T00:00:00Z": {
+            "views": {
+                "count": 1,
+                "uniques": 1
+            },
+            "clones": {
+                "count": 1,
+                "uniques": 1
+            }
+        },
+        "2026-12-18T00:00:00Z": {
+            "views": {
+                "count": 0,
+                "uniques": 0
+            },
+            "clones": {
+                "count": 0,
+                "uniques": 0
+            }
+        },
+        "2026-12-19T00:00:00Z": {
+            "views": {
+                "count": 3,
+                "uniques": 3
+            },
+            "clones": {
+                "count": 2,
+                "uniques": 2
+            }
         }
     },
     "popular": {
@@ -8153,6 +8213,18 @@
                     "title": "\/blob\/8c977a3caf6f0bd8c296734f5fa135e0d6a1d6e0\/.github\/workflows\/code-intelligence.yml",
                     "count": 1,
                     "uniques": 1
+                },
+                "7d30bbe164fd54001a14c16ed8460e9ec02fdb57e0d3df7cea7641594f5f2790": {
+                    "path": "\/hydephp\/cli\/blob\/master\/README.md",
+                    "title": "\/blob\/master\/README.md",
+                    "count": 3,
+                    "uniques": 3
+                },
+                "5a5a337dad36a40c5f4088a9cc2a5032a919346d1ae07af4c9b60ef2ff5d483d": {
+                    "path": "\/hydephp\/cli\/issues\/237",
+                    "title": "\/issues\/237",
+                    "count": 2,
+                    "uniques": 2
                 }
             },
             "referrers": {
