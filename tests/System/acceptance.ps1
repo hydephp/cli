@@ -93,8 +93,9 @@ try {
     $usage = Invoke-Hyde $work @('--no-ansi')
     Assert-Contains 'the executable runs' $usage.Output 'USAGE:'
 
-    $version = Invoke-Hyde $work @('--version', '--no-ansi')
-    Assert-Contains 'hyde --version works' $version.Output 'HydePHP'
+    # Not `$version`: PowerShell names ignore case, so that is the -Version parameter.
+    $versionResult = Invoke-Hyde $work @('--version', '--no-ansi')
+    Assert-Contains 'hyde --version works' $versionResult.Output 'HydePHP'
 
     Write-Host '==> The bundled PHP runtime'
 
