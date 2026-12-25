@@ -379,8 +379,8 @@ function get_template(): string
         </h2>
         <menu>
             {{ themeSelector }}
-            <a href="manual.xml">XML Version</a>
-            <a href="manual.md">Markdown Version</a>
+            <a href="https://hydephp.github.io/cli/manual.xml">XML Version</a>
+            <a href="https://hydephp.github.io/cli/manual.md">Markdown Version</a>
             <span style="user-select: none; opacity: 0.5;">|</span>
             <a href="https://hydephp.github.io/cli" title="Go back" aria-label="Go back" style="display: inline-flex;">
                 <span style="margin-right: 0.25em;">Exit</span>
