@@ -282,9 +282,16 @@ function get_template(): string
             respectively for the licenses governing the software and the contents of this manual.
         --> 
         <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>HydePHP CLI Manual</title>
         <style>{{ themes }}</style>
         <style>
+            html {
+                box-sizing: border-box;
+            }
+            *, *::before, *::after {
+                box-sizing: inherit;
+            }
             body {
                 font-family: sans-serif;
                 background: #f8f8f8;
@@ -293,9 +300,19 @@ function get_template(): string
                 padding: 0;
                 display: flex;
                 flex-direction: column;
+                line-height: 1.5;
             }
             main {
-                margin: 1em auto;
+                width: 100%;
+                max-width: 68rem;
+                margin: 1.25rem auto 2rem;
+                padding: 0 1.25rem;
+            }
+            main p, main h2, main h3, main pre {
+                max-width: 100%;
+            }
+            main pre:not(.terminal-screen) {
+                overflow-x: auto;
             }
             h2 {
                 font-size: 1.5em;
@@ -318,21 +335,28 @@ function get_template(): string
             menu a {
                 color: #fff;
                 background: #292d3e;
-                margin-left: 0.5em;
-                margin-right: 0.25em;
+                margin: 0;
             }
             menu a:hover {
                 color: #82aaff;
             }
             menu {
-                float: right;
-                display: inline;
-                margin: 0;
+                display: flex;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 0.4em 0.75em;
+                margin: 0 0 0 auto;
+                padding: 0;
             }
             .menubar {
                 background: #292d3e;
                 color: #fff;
-                padding: 1em;
+                padding: 0.85em 1.25em;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.75em 1.25em;
+                flex-wrap: wrap;
             }
             .menubar h2 {
                 margin: 0;
@@ -341,7 +365,8 @@ function get_template(): string
             }
             .terminal-screen {
                 font-size: 12px;
-                width: 128ch;
+                width: 100%;
+                max-width: 128ch;
                 overflow-x: auto;
                 padding: 1em;
                 border-radius: 0.25rem;
@@ -359,8 +384,8 @@ function get_template(): string
                 text-align: center;
                 font-size: 0.9em;
                 border-top: 1px solid #ddd;
-                padding: 0.5em 4em;
-                width: 80vw;
+                padding: 0.75em 1.25em 1.25em;
+                width: 100%;
                 max-width: 720px;
                 margin: 0 auto;
             }
