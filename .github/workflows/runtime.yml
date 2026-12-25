@@ -122,7 +122,7 @@ jobs:
             tests/System/acceptance.sh
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: hyde-linux-x86_64
           path: artifact
@@ -152,7 +152,7 @@ jobs:
             tests/System/acceptance.sh
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: hyde-linux-arm64
           path: artifact
@@ -180,7 +180,7 @@ jobs:
             tests/System/acceptance.sh
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: hyde-macos-arm64
           path: artifact
@@ -205,7 +205,7 @@ jobs:
             tests/System/acceptance.sh
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: hyde-macos-x86_64
           path: artifact
@@ -228,7 +228,7 @@ jobs:
             tests/System/acceptance.ps1
           sparse-checkout-cone-mode: false
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: hyde-windows-x86_64.exe
           path: artifact
@@ -259,7 +259,7 @@ jobs:
       - name: Install the fixture project's own dependency graph
         run: composer install --no-interaction --no-progress --prefer-dist --working-dir=tests/Fixtures/composer-project
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: hyde-linux-x86_64
           path: artifact
